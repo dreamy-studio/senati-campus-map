@@ -14,11 +14,9 @@ interface Slab {
 interface InstancedSlabsProps {
   slabs: readonly Slab[]
   color: string
-  castShadow?: boolean
-  receiveShadow?: boolean
 }
 
-function InstancedSlabs({ slabs, color, castShadow, receiveShadow = true }: InstancedSlabsProps) {
+function InstancedSlabs({ slabs, color }: InstancedSlabsProps) {
   const meshRef = useRef<InstancedMesh>(null)
 
   useLayoutEffect(() => {
@@ -39,8 +37,6 @@ function InstancedSlabs({ slabs, color, castShadow, receiveShadow = true }: Inst
     <instancedMesh
       ref={meshRef}
       args={[undefined, undefined, slabs.length]}
-      castShadow={castShadow}
-      receiveShadow={receiveShadow}
     >
       <boxGeometry args={[1, 1, 1]} />
       <meshStandardMaterial color={color} />
@@ -134,7 +130,7 @@ const GOAL_BARS: readonly Slab[] = [-1, 1].flatMap((side) => {
 export function City() {
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, -377.5]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, -377.5]}>
         <planeGeometry args={[2000, 1245]} />
         <meshStandardMaterial color={PALETTE.grass} />
       </mesh>
@@ -145,12 +141,12 @@ export function City() {
       <InstancedSlabs slabs={SIDEWALKS} color={PALETTE.sidewalk} />
       <InstancedSlabs slabs={FABRIC_GREENS} color={PALETTE.parkLawn} />
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[city.park.x, 0.13, city.park.z]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[city.park.x, 0.13, city.park.z]}>
         <planeGeometry args={[city.park.width, city.park.depth]} />
         <meshStandardMaterial color={PALETTE.parkLawn} />
       </mesh>
       <InstancedSlabs slabs={PARK_PATHS} color={PALETTE.sidewalk} />
-      <mesh position={[city.park.x, 0.33, city.park.z]} castShadow receiveShadow>
+      <mesh position={[city.park.x, 0.33, city.park.z]}>
         <cylinderGeometry args={[6, 6, 0.4, 48]} />
         <meshStandardMaterial color={PALETTE.kerb} />
       </mesh>
@@ -159,12 +155,12 @@ export function City() {
         <meshStandardMaterial color={PALETTE.waterShallow} />
       </mesh>
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[city.field.x, 0.13, city.field.z]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[city.field.x, 0.13, city.field.z]}>
         <planeGeometry args={[city.field.width, city.field.depth]} />
         <meshStandardMaterial color={PALETTE.parkLawn} />
       </mesh>
       <InstancedSlabs slabs={FIELD_LINES} color={PALETTE.roadMarking} />
-      <InstancedSlabs slabs={GOAL_BARS} color={PALETTE.roadMarking} castShadow />
+      <InstancedSlabs slabs={GOAL_BARS} color={PALETTE.roadMarking} />
     </>
   )
 }

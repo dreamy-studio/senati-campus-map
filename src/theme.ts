@@ -1,8 +1,8 @@
 export const THEME = {
-  bg: '#0a0e12',
-  panel: 'rgba(16, 21, 27, 0.9)',
-  panelBorder: '#2a323b',
-  text: '#dce4ec',
-  muted: '#8d99a6',
-  accent: '#6f97b5',
+  bg: '#12151b',
+  panel: 'rgba(18, 21, 27, 0.9)',
+  panelBorder: '#39434f',
+  text: '#e8edf3',
+  muted: '#93a0b0',
+  accent: '#5aa9e6',
 } as const

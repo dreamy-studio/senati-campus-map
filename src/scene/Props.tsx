@@ -106,8 +106,6 @@ interface StaticInstancesProps {
   geometry: BufferGeometry
   color?: string
   place: Placer
-  castShadow?: boolean
-  receiveShadow?: boolean
 }
 
 /** One instanced mesh per prop type; instance matrices are written once. */
@@ -116,8 +114,6 @@ function StaticInstances({
   geometry,
   color,
   place,
-  castShadow,
-  receiveShadow,
 }: StaticInstancesProps) {
   const ref = useRef<InstancedMesh>(null)
 
@@ -142,8 +138,6 @@ function StaticInstances({
       ref={ref}
       args={[undefined, undefined, count]}
       geometry={geometry}
-      castShadow={castShadow}
-      receiveShadow={receiveShadow}
       dispose={null}
     >
       <meshStandardMaterial color={color} />
@@ -160,63 +154,54 @@ export function Props() {
         geometry={PALM_TRUNK}
         color={PALETTE.residentialRoof}
         place={placePalmTrunk}
-        castShadow
       />
       <StaticInstances
         count={palms.length * FRONDS_PER_PALM}
         geometry={FROND}
         color={PALETTE.grass}
         place={placeFrond}
-        castShadow
       />
       <StaticInstances
         count={streetTrees.length}
         geometry={TREE_TRUNK}
         color={PALETTE.residentialRoof}
         place={placeTreeTrunk}
-        castShadow
       />
       <StaticInstances
         count={streetTrees.length}
         geometry={TREE_CANOPY}
         color={PALETTE.grass}
         place={placeTreeCanopy}
-        castShadow
       />
       <StaticInstances
         count={jacarandas.length}
         geometry={JACARANDA_TRUNK}
         color={PALETTE.residentialRoof}
         place={placeJacarandaTrunk}
-        castShadow
       />
       <StaticInstances
         count={jacarandas.length}
         geometry={JACARANDA_CANOPY}
         color={PALETTE.education}
         place={placeJacarandaCanopy}
-        castShadow
       />
       <StaticInstances
         count={streetProps.lamps.length}
         geometry={LAMP_POLE}
         color={PALETTE.wallShade}
         place={placeLampPole}
-        castShadow
       />
       <StaticInstances
         count={streetProps.lamps.length}
         geometry={LAMP_HEAD}
         color={PALETTE.sun}
         place={placeLampHead}
-        castShadow
       />
       <StaticInstances
         count={streetProps.benches.length}
         geometry={BENCH}
         color={PALETTE.wallShade}
         place={placeBench}
-        castShadow
       />
     </>
   )

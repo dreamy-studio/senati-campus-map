@@ -62,8 +62,6 @@ export function Fabric() {
       <instancedMesh
         ref={bodiesRef}
         args={[undefined, undefined, BUILDINGS.length]}
-        castShadow
-        receiveShadow
       >
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={PALETTE.wall} />
@@ -72,8 +70,6 @@ export function Fabric() {
       <instancedMesh
         ref={roofsRef}
         args={[undefined, undefined, BUILDINGS.length]}
-        castShadow
-        receiveShadow
       >
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={PALETTE.flatRoof} />
@@ -82,8 +78,6 @@ export function Fabric() {
       <instancedMesh
         ref={unitsRef}
         args={[undefined, undefined, ROOF_UNITS.length]}
-        castShadow
-        receiveShadow
       >
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={PALETTE.wallShade} />

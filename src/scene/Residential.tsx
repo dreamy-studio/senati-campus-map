@@ -68,8 +68,6 @@ export function Residential() {
       <instancedMesh
         ref={bodiesRef}
         args={[undefined, undefined, HOUSES.length]}
-        castShadow
-        receiveShadow
         dispose={null}
       >
         <boxGeometry args={[1, 1, 1]} />
@@ -80,8 +78,6 @@ export function Residential() {
         ref={roofsRef}
         args={[undefined, undefined, HOUSES.length]}
         geometry={ROOF}
-        castShadow
-        receiveShadow
         dispose={null}
       >
         <meshStandardMaterial color={PALETTE.residentialRoof} />

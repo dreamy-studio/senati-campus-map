@@ -113,8 +113,6 @@ function MassLandmark({
       <mesh
         position={[x, height / 2, z]}
         userData={userData}
-        castShadow
-        receiveShadow
         {...handlers}
       >
         <boxGeometry args={[width, height, depth]} />
@@ -124,8 +122,6 @@ function MassLandmark({
       <mesh
         position={[x, height + ROOF_THICKNESS / 2, z]}
         userData={userData}
-        castShadow
-        receiveShadow
         {...handlers}
       >
         <boxGeometry args={[width + 1, ROOF_THICKNESS, depth + 1]} />
@@ -145,8 +141,6 @@ function MassLandmark({
         <mesh
           position={[x, 4.5, z + depth / 2 + 5]}
           userData={userData}
-          castShadow
-          receiveShadow
           {...handlers}
         >
           <boxGeometry args={[width, 0.4, 10]} />

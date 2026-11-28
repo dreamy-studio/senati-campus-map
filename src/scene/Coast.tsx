@@ -61,7 +61,7 @@ function Railing() {
 
   return (
     <group>
-      <instancedMesh ref={postsRef} args={[undefined, undefined, POST_POSITIONS.length]} castShadow>
+      <instancedMesh ref={postsRef} args={[undefined, undefined, POST_POSITIONS.length]}>
         <boxGeometry args={[POST_SIZE, RAIL_HEIGHT, POST_SIZE]} />
         <meshStandardMaterial color={PALETTE.kerb} />
       </instancedMesh>
@@ -69,7 +69,6 @@ function Railing() {
         <mesh
           key={level}
           position={[PROMENADE.x, PROMENADE_SURFACE_Y + level, RAIL_Z]}
-          castShadow
         >
           <boxGeometry args={[PROMENADE.width, RAIL_THICKNESS, RAIL_DEPTH]} />
           <meshStandardMaterial color={PALETTE.kerb} />
@@ -82,13 +81,12 @@ function Railing() {
 function Ocean() {
   return (
     <>
-      <mesh geometry={OCEAN_GEOMETRY} position={[OCEAN.x, COAST.oceanY, OCEAN.z]} receiveShadow>
+      <mesh geometry={OCEAN_GEOMETRY} position={[OCEAN.x, COAST.oceanY, OCEAN.z]}>
         <meshStandardMaterial color={PALETTE.waterDeep} />
       </mesh>
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[OCEAN.x, COAST.oceanY + 0.02, COAST.waterlineZ + SHORELINE_DEPTH / 2]}
-        receiveShadow
       >
         <planeGeometry args={[OCEAN.width, SHORELINE_DEPTH]} />
         <meshStandardMaterial color={PALETTE.foam} />
@@ -101,12 +99,12 @@ function Ocean() {
 export function Coast() {
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[PROMENADE.x, PROMENADE_SURFACE_Y, PROMENADE.z]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[PROMENADE.x, PROMENADE_SURFACE_Y, PROMENADE.z]}>
         <planeGeometry args={[PROMENADE.width, PROMENADE.depth]} />
         <meshStandardMaterial color={PALETTE.sidewalk} />
       </mesh>
       <Railing />
-      <mesh geometry={BEACH_GEOMETRY} receiveShadow>
+      <mesh geometry={BEACH_GEOMETRY}>
         <meshStandardMaterial color={PALETTE.sand} />
       </mesh>
       <Ocean />
