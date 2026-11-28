@@ -1,7 +1,22 @@
 # Fake coastal city in 3D — Design
 
 **Date:** 2026-11-28
-**Status:** approved
+**Status:** superseded — historical record of the original static rewrite
+
+> The current source of truth is
+> `docs/superpowers/specs/2026-11-28-expanded-dark-city-design.md`. It supersedes this document's
+> 5 × 4 grid, three residential bands, six-block fabric, old palette, camera limits and shadow
+> tuning. The 13 landmark footprints and interaction model below remain unchanged.
+
+### Superseded decisions
+
+- Grid: 5 × 4 / six empty blocks → 13 × 9 / 117 blocks with `zoneForBlock()`.
+- Housing: three perimeter bands → four houses in each residential pocket.
+- Fabric: five buildings per empty block → varied 2 × 2, 3 × 2 or 3 × 3 mixed-block lots.
+- Roads: one surface class → casings, local surfaces, arterial dashes, local ticks and crossings.
+- Palette: original dark GIS colours → standard readable dark-basemap colours.
+- Camera: distance 140…900 and target ±320 → distance 300…2000 and wider target limits.
+- Lighting: 2048 shadow map → flat, shadow-free hemisphere plus low-intensity sun.
 
 ## Intent
 

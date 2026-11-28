@@ -1,31 +1,37 @@
 # Carabayork
 
 A single-screen 3D landing page for **Carabayork**, a fictional coastal town. The scene fills the
-viewport: a hand-authored 5 × 4 street grid, a central park with a fountain, a football field,
-low-rise residential bands, deterministic fabric in the six empty blocks, a palm-lined promenade, a
-sloping beach and a flat ocean.
+viewport: a hand-authored 13 × 9 street grid with 117 blocks and 24 map-style roads, 13 named
+landmarks, a central park with a fountain, a football field, zoned residential pockets, varied
+deterministic fabric, a palm-lined promenade, a sloping beach and a flat ocean.
 
 There is no map data source. Every building, road, tree, shoreline and label is authored in this
 repository or generated in code at runtime; nothing is fetched at page load.
 
 ## Visual style
 
-Carabayork is presented as a dark GIS-style 3D basemap: near-black ground and fog, slate roads,
-cool grey buildings, muted park green and dark teal water. Landmark outlines and label bars use
-restrained accents, and hover is the only strong colour moment. The CSS gradient, UI chrome,
-loading overlay and error overlay follow the same dark palette.
+Carabayork reads as a standard dark 2D basemap rendered with restrained 3D masses. The palette uses
+a readable charcoal background, slate asphalt with darker road casings, cool grey buildings, muted
+park green and deep teal water. Landmark outlines and label bars use brighter category accents;
+hover is the only strong colour moment. The CSS gradient, UI chrome, loading overlay and error
+overlay follow the same dark palette.
 
-The city reads as built-up fabric rather than isolated monuments: every block without a landmark,
-the park or the field holds five low-rise buildings and a pocket green, so the grid never shows
-empty grey ground. Generic buildings use flat roofs and restrained tones, while the always-on
-outlines, labels and hover highlights keep the 13 landmarks legible. The coast is static: a
-promenade, a sloping beach and one flat ocean plane with a thin shoreline strip. Nothing in the
-scene moves except the camera.
+The built-up area continues past the original core on all sides. Landmark, park and field blocks are
+fixed; the remaining blocks are classed as mixed fabric or deterministic residential pockets. Mixed
+blocks choose a 2 × 2, 3 × 2 or 3 × 3 lot grid, keep one pocket green and fill the rest with low,
+mid-rise or rare tower masses. Residential pockets get four low-rise houses each. All geometry is
+instanced and static, and lighting is flat and shadow-free: there is no shadow map and no
+`castShadow` or `receiveShadow` flag anywhere in the scene.
+
+Roads are drawn as stacked slabs: a dark casing under every street, a lighter surface for each road,
+arterial centre dashes, local lane ticks and pale crossing bars at arterial intersections. The coast
+is static: a promenade, a sloping beach and one flat ocean plane with a thin shoreline strip. Nothing
+in the scene moves except the camera.
 
 ## Landmarks
 
-Thirteen landmarks sit in the grid. Each has an always-on muted type-coloured outline and a DOM
-label. Hovering one brightens its outline, adds a ground ring and shows a name/type tooltip at the
+Thirteen landmarks sit in the original 5 × 4 core. Each has an always-on type-coloured outline and a
+DOM label. Hovering one brightens its outline, adds a ground ring and shows a name/type tooltip at the
 top centre. There is no click interaction and no legend.
 
 - **North row:** School, Public Library, Hospital, Pharmacy, Police Station
@@ -33,20 +39,20 @@ top centre. There is no click interaction and no legend.
 - **Third row:** Shopping Mall, Cinema, Sports Center
 - **Coastal row:** Bus Station
 
-Also in the scene: a **Residential Area** district sign, a scenery football field (no outline or
-hover target), and deterministic low-rise fabric filling the six blocks without a landmark.
+Also in the scene: a **Greater Carabayork** district sign, a scenery football field (no outline or
+hover target), and deterministic fabric and houses spreading through the wider grid.
 
 ## Controls
 
 | Input | Action |
 | --- | --- |
 | Left-drag | Pan the camera target across the ground |
-| Wheel | Zoom between distance 140 and 900 |
+| Wheel | Zoom between distance 300 and 2000 |
 | Right-drag or Ctrl + left-drag | Rotate horizontally at −0.4°/px (inverted) and tilt vertically at +0.5°/px |
 
-The polar angle is clamped to 8–60°, and the target stays within `x ∈ [-320, 320]`,
-`z ∈ [-260, 320]`. The initial view is target `(0, 0, 0)`, azimuth `0`, polar `42°`, distance
-`600`. The page never scrolls. The scene is static apart from camera interaction.
+The polar angle is clamped to 8–60°, and the target stays within `x ∈ [-900, 900]`,
+`z ∈ [-700, 300]`. The initial view is target `(0, 0, -180)`, azimuth `0`, polar `42°`, distance
+`1050`. The page never scrolls. The scene is static apart from camera interaction.
 
 ## Tech stack
 
@@ -75,24 +81,27 @@ There is no data-fetch command: the town is defined in source code. Run
 
 | Path | Responsibility |
 | --- | --- |
-| `src/city/types.ts` | `Landmark`, `Block`, `Road`, `CityModel` and coast types; closed landmark type union. |
-| `src/city/palette.ts` | Dark map palette, landmark type labels and accent colours. |
-| `src/city/layout.ts` | Pure grid, roads and 13 landmark specs; `buildCity()`. |
-| `src/city/residential.ts` | Seeded (`20261128`) low-rise house generator. |
-| `src/city/fabric.ts` | Seeded fabric buildings and pocket greens for the six empty blocks. |
+| `src/city/types.ts` | `Landmark`, `Block`, classified `Road`, `CityModel` and coast types; closed landmark type union. |
+| `src/city/palette.ts` | Standard dark-basemap palette, landmark type labels and accent colours. |
+| `src/city/layout.ts` | Pure 13 × 9 grid, 24 roads and 13 landmark specs; `buildCity()`. |
+| `src/city/zoning.ts` | Pure `zoneForBlock()` for civic, park, residential and mixed blocks. |
+| `src/city/residential.ts` | Seeded (`20261128`) four-house generator for residential pockets. |
+| `src/city/fabric.ts` | Seeded varied-lot fabric buildings, low/mid/tower kinds and pocket greens. |
 | `src/city/random.ts` | Shared `mulberry32(seed)` PRNG used by houses and fabric. |
-| `src/city/props.ts` | Deterministic palms, trees, lamps and benches. |
+| `src/city/props.ts` | Deterministic palms, trees, lamps and benches derived from city blocks and promenade. |
 | `src/city/coast.ts` | Pure promenade → beach → seabed ramp height (`shoreY`). |
 | `src/scene/CityCanvas.tsx` | WebGL check, `<Canvas>` setup, scene tree and ready status. |
-| `src/scene/City.tsx` | Ground, roads, markings, sidewalks, pocket greens, park, fountain and football field. |
-| `src/scene/Fabric.tsx` | Instanced fabric building bodies, flat roofs and rooftop units. |
+| `src/scene/City.tsx` | Ground, road hierarchy, sidewalks, pocket greens, park, fountain and football field. |
+| `src/scene/roadSlabs.ts` | Pure casing, surface, dash, tick and crossing-bar slab layout. |
+| `src/scene/Fabric.tsx` | Instanced low/mid/tower bodies, flat roofs and rooftop units. |
+| `src/scene/fabricGroups.ts` | Pure building-class grouping and restrained body tones. |
 | `src/scene/Landmarks.tsx` | Landmark masses, signage, outlines, hover raycast and ring. |
 | `src/scene/landmarkVisuals.ts` | Outline, sign and ring opacity constants. |
 | `src/scene/Residential.tsx` | Instanced houses and hip roofs. |
 | `src/scene/Props.tsx` | Instanced palms, trees, lamps and benches. |
 | `src/scene/Coast.tsx` | Promenade, railing, sand ramp and a flat ocean with a shoreline strip. |
-| `src/scene/Lights.tsx` | Hemisphere light, neutral shadow-casting sun and fog. |
-| `src/scene/lighting.ts` | Palette-derived neutral light and fog constants. |
+| `src/scene/Lights.tsx` | Soft hemisphere light, low-intensity neutral sun and fog; no shadows. |
+| `src/scene/lighting.ts` | Palette-derived light intensities and wide fog range. |
 | `src/scene/Labels.tsx` | DOM label layer projected from the live camera. |
 | `src/scene/labelBridge.ts` | Imperative camera/size bridge between the render loop and labels. |
 | `src/scene/labelLayout.ts` | Pure priority-based label decluttering. |
@@ -106,7 +115,7 @@ There is no data-fetch command: the town is defined in source code. Run
 | `src/App.tsx` | Full-viewport shell (`h-dvh overflow-hidden`) and overlay composition. |
 | `src/store.ts` | Zustand store: `sceneStatus`, `sceneError`, `hoveredId`. |
 | `src/theme.ts`, `src/index.css` | Dark UI tokens, CSS page gradient and reduced-motion rules. |
-| `docs/superpowers/` | Design spec in `specs/` and implementation plan in `plans/`. |
+| `docs/superpowers/` | Design specs and implementation plans. |
 
 Pure logic lives in `src/city` and the `.ts` helpers under `src/scene` so it can be unit tested in
 jsdom. WebGL rendering is verified by hand in a browser.
@@ -117,24 +126,27 @@ jsdom. WebGL rendering is verified by hand in a browser.
 - No API keys, environment variables, runtime network calls or server functions.
 - No downloaded 3D models, image textures or fonts beyond the bundled Inter package. The facade
   texture is drawn on a canvas at runtime; all meshes are code-generated primitives.
-- The layout is deterministic: a reload reproduces the same town, houses, fabric, props and coast.
+- The layout is deterministic: a reload reproduces the same city, zones, houses, fabric, props and
+  coast.
 
 ## Manual browser checks
 
 These require a real browser with WebGL (jsdom cannot run them). At 1280 × 800, 1440 × 900 and
 1920 × 1080:
 
-1. The initial view reads as a dark map: ocean and beach at the bottom, park in the centre and
-   legible landmarks against the dark ground; the page never scrolls.
-2. Left-drag pans, wheel zoom reaches both clamps, right/Ctrl-drag rotates inverted, and vertical
-   drag tilts up to the polar limit.
+1. The initial view shows a dense city continuing past the old core on all sides, with ocean and
+   beach at the bottom and the park in the centre; the page never scrolls.
+2. Road hierarchy reads as map-like dark casings, lighter surfaces, dashes, ticks and arterial
+   crossings.
 3. All 13 landmarks show outlines and labels; hover brightens one and shows ring and tooltip;
    leaving clears it.
 4. Labels stay pinned, hide behind the camera and declutter at maximum zoom-out; all names remain
    in the DOM.
-5. Pocket greens, trees and flat coast tones read clearly; shadows land; nothing moves except the
-   camera; no console errors.
-6. Resize keeps the town framed, and Retry works after forcing the error state.
+5. Buildings read as flat 3D masses with no visible hard shadows; pocket greens, trees and flat
+   coast tones read clearly, and nothing moves except the camera.
+6. Left-drag pans, wheel zoom reaches both clamps, right/Ctrl-drag rotates inverted, and vertical
+   drag tilts up to the polar limit over the larger extent.
+7. Resize keeps the town framed, and Retry works after forcing the error state; no console errors.
 
 ## Deploying
 
