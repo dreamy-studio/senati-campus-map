@@ -1,5 +1,13 @@
 # Dark GIS 3D Visual Refresh Implementation Plan
 
+**Verification (2026-11-28):** `pnpm typecheck && pnpm test && pnpm build` passed: TypeScript clean,
+53 tests across 20 files passed, and the production build succeeded. Non-blocking warnings: the
+Three.js CJS require deprecation during tests and Vite's >500 kB chunk-size notice. Manual WebGL
+checks remain pending because no real WebGL browser was available: dark-map composition at
+1280 × 800, 1440 × 900 and 1920 × 1080; legible masses, roads, park and water; quiet idle
+outlines/labels with exactly one landmark brightening on hover; dark title/loading/error chrome;
+and unchanged camera limits, reduced motion, resize and Retry behaviour.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Repaint Carabayork from a bright stylised town into a restrained dark GIS / Google Maps 3D basemap without changing geometry, camera, interactions or data.
@@ -26,7 +34,7 @@
 
 ## Review Focus
 
-1. **A bright legacy colour survives** (`#5aa9e6`, `#d8ecf8`, `#f2ede2`, `#c26b4d`, `#39b7c4`, `#f3fbfc`, or a saturated type accent) — Task 1 pins every palette token and Task 5 greps source/docs for old literals.
+1. **A bright legacy colour survives** — Task 1 pins every palette token and Task 5 greps source/docs for old bright literals and saturated type accents.
 2. **Hover becomes unclear or too loud** — Task 3 pins idle/hover opacity and sign/ring values; Task 4 pins the label bar and highlight state.
 3. **UI chrome stays light or blue** — Task 1 pins `THEME`; Task 4 pins tooltip type colour and dark panel styling.
 4. **Sky, fog and lighting disagree** — Task 2 pins `SCENE_LIGHTING` to palette tokens and lower neutral intensity.
@@ -48,7 +56,7 @@
 - Consumes: nothing.
 - Produces: `PALETTE` with all Global Constraints tokens and `residentialRoof`, with no `terracotta` key. `THEME` with the exact dark UI values. `LANDMARK_TYPES` unchanged in shape and labels, with colours sourced from the new accents.
 
-- [ ] **Step 1: Write the failing palette and theme tests**
+- [x] **Step 1: Write the failing palette and theme tests**
 
 ```ts
 // src/city/palette.test.ts
@@ -112,12 +120,12 @@ it('uses dark UI chrome tokens', () => {
 })
 ```
 
-- [ ] **Step 2: Run the targeted tests to confirm they fail**
+- [x] **Step 2: Run the targeted tests to confirm they fail**
 
 Run: `pnpm exec vitest run src/city/palette.test.ts src/theme.test.ts`
 Expected: FAIL on the expected palette/theme values.
 
-- [ ] **Step 3: Replace the palette and theme values**
+- [x] **Step 3: Replace the palette and theme values**
 
 In `src/city/palette.ts`, replace every value with the Global Constraints values, rename `terracotta` to `residentialRoof`, and keep `LANDMARK_TYPES` labels unchanged while pointing each `color` at the new accent token.
 
@@ -127,12 +135,12 @@ In `src/index.css`, set `background-color: #0a0e12`, `background-image: linear-g
 
 In `src/scene/Props.tsx`, replace each `PALETTE.terracotta` reference with `PALETTE.residentialRoof`. Do not change prop placement or counts.
 
-- [ ] **Step 4: Run the targeted tests and typecheck**
+- [x] **Step 4: Run the targeted tests and typecheck**
 
 Run: `pnpm exec vitest run src/city/palette.test.ts src/theme.test.ts && pnpm typecheck`
 Expected: PASS and no TypeScript errors.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/city/palette.ts src/theme.ts src/index.css src/scene/Props.tsx src/city/palette.test.ts src/theme.test.ts
@@ -152,7 +160,7 @@ git commit -m "feat: apply dark map palette and UI tokens"
 - Consumes: `PALETTE` from `src/city/palette.ts`.
 - Produces: `SCENE_LIGHTING` with `hemisphereSky`, `hemisphereGround`, `hemisphereIntensity`, `sunColor`, `sunIntensity`, `fogNear` and `fogFar`.
 
-- [ ] **Step 1: Write the failing lighting test**
+- [x] **Step 1: Write the failing lighting test**
 
 ```ts
 // src/scene/lighting.test.ts
@@ -172,29 +180,29 @@ it('uses neutral, palette-derived lighting', () => {
 })
 ```
 
-- [ ] **Step 2: Run the targeted test to confirm it fails**
+- [x] **Step 2: Run the targeted test to confirm it fails**
 
 Run: `pnpm exec vitest run src/scene/lighting.test.ts`
 Expected: FAIL because `./lighting` does not exist.
 
-- [ ] **Step 3: Implement the lighting module and use it in `Lights.tsx`**
+- [x] **Step 3: Implement the lighting module and use it in `Lights.tsx`**
 
 Create `src/scene/lighting.ts` exporting `SCENE_LIGHTING` exactly as asserted.
 
 Modify `src/scene/Lights.tsx` so `<hemisphereLight args={[SCENE_LIGHTING.hemisphereSky, SCENE_LIGHTING.hemisphereGround, SCENE_LIGHTING.hemisphereIntensity]} />`, the directional light uses `SCENE_LIGHTING.sunColor` and `SCENE_LIGHTING.sunIntensity`, and `<fog>` uses `PALETTE.fog` with `SCENE_LIGHTING.fogNear` and `SCENE_LIGHTING.fogFar`. Keep position, shadow map size, shadow bounds and `castShadow` unchanged.
 
-- [ ] **Step 4: Audit scene colour literals**
+- [x] **Step 4: Audit scene colour literals**
 
 Run: `grep -R -n -E '#[0-9a-fA-F]{3,8}|rgba?\(' src/scene`
 
 Expected: no matches. If any literal appears, replace it with the matching `PALETTE` token before continuing. Do not edit shader strings for colour, since they already read palette-driven uniforms.
 
-- [ ] **Step 5: Run the targeted test and typecheck**
+- [x] **Step 5: Run the targeted test and typecheck**
 
 Run: `pnpm exec vitest run src/scene/lighting.test.ts && pnpm typecheck`
 Expected: PASS and no TypeScript errors.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/scene/lighting.ts src/scene/lighting.test.ts src/scene/Lights.tsx
@@ -214,7 +222,7 @@ git commit -m "feat: use neutral dark-map lighting"
 - Consumes: `LANDMARK_TYPES` from `src/city/palette.ts`.
 - Produces: `LANDMARK_VISUALS` with `idleOutlineOpacity`, `hoverOutlineOpacity`, `signHeight` and `ringOpacity`.
 
-- [ ] **Step 1: Write the failing landmark-state test**
+- [x] **Step 1: Write the failing landmark-state test**
 
 ```ts
 // src/scene/landmarkVisuals.test.ts
@@ -233,12 +241,12 @@ it('keeps always-on outlines quiet and hover prominent', () => {
 })
 ```
 
-- [ ] **Step 2: Run the targeted test to confirm it fails**
+- [x] **Step 2: Run the targeted test to confirm it fails**
 
 Run: `pnpm exec vitest run src/scene/landmarkVisuals.test.ts`
 Expected: FAIL because `./landmarkVisuals` does not exist.
 
-- [ ] **Step 3: Implement and wire the constants**
+- [x] **Step 3: Implement and wire the constants**
 
 Create `src/scene/landmarkVisuals.ts` exporting `LANDMARK_VISUALS` exactly as asserted.
 
@@ -249,12 +257,12 @@ In `src/scene/Landmarks.tsx`:
 - set `HoverRing` opacity to `LANDMARK_VISUALS.ringOpacity`;
 - keep `LANDMARK_TYPES[type].color` as the source of outline, sign and ring colour, and keep hover rendering limited to the single hovered landmark.
 
-- [ ] **Step 4: Run the targeted test and typecheck**
+- [x] **Step 4: Run the targeted test and typecheck**
 
 Run: `pnpm exec vitest run src/scene/landmarkVisuals.test.ts && pnpm typecheck`
 Expected: PASS and no TypeScript errors.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/scene/landmarkVisuals.ts src/scene/landmarkVisuals.test.ts src/scene/Landmarks.tsx
@@ -278,7 +286,7 @@ git commit -m "feat: quiet landmark outlines until hover"
 - Consumes: `THEME`, `LANDMARK_TYPES`, `LANDMARK_VISUALS.hoverOutlineOpacity`.
 - Produces: dark label chips, hover highlight, tooltip, title chip, loading overlay and error overlay with unchanged text and accessibility behaviour.
 
-- [ ] **Step 1: Write the failing UI tests**
+- [x] **Step 1: Write the failing UI tests**
 
 ```tsx
 // src/ui/labels.test.tsx — add to the existing file
@@ -316,12 +324,12 @@ it('shows the type in its dark accent colour', () => {
 })
 ```
 
-- [ ] **Step 2: Run the targeted tests to confirm they fail**
+- [x] **Step 2: Run the targeted tests to confirm they fail**
 
 Run: `pnpm exec vitest run src/ui/labels.test.tsx src/ui/Tooltip.test.tsx`
 Expected: FAIL on the new style assertions.
 
-- [ ] **Step 3: Apply the dark chrome styling**
+- [x] **Step 3: Apply the dark chrome styling**
 
 In `src/scene/Labels.tsx`:
 - landmark pills use `bg-[#10151b]/90 py-1 pl-[11px] pr-2 text-[#dce4ec]`;
@@ -338,12 +346,12 @@ In `src/ui/LoadingOverlay.tsx`, keep `THEME.bg` and `THEME.accent`, and set the 
 
 In `src/ui/ErrorOverlay.tsx`, set the backdrop to `bg-[#0a0e12]/95`, the panel to `border-[#2a323b] bg-[#10151b]`, the icon to `bg-white/5 text-[#dce4ec]`, and the Retry button to `THEME.accent` with `THEME.bg` focus-ring offset. Keep `role="alert"`, the error text and the Retry callback unchanged.
 
-- [ ] **Step 4: Run the targeted tests and typecheck**
+- [x] **Step 4: Run the targeted tests and typecheck**
 
 Run: `pnpm exec vitest run src/ui/labels.test.tsx src/ui/Tooltip.test.tsx src/App.test.tsx && pnpm typecheck`
 Expected: PASS and no TypeScript errors.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/scene/Labels.tsx src/ui/Tooltip.tsx src/ui/TitleChip.tsx src/ui/LoadingOverlay.tsx src/ui/ErrorOverlay.tsx src/ui/labels.test.tsx src/ui/Tooltip.test.tsx
@@ -365,7 +373,7 @@ git commit -m "feat: darken labels and UI chrome"
 - Consumes: the approved dark design at `docs/superpowers/specs/2026-11-28-dark-map-visual-design.md`.
 - Produces: docs that describe the dark palette as the current source of truth, all plan checkboxes marked complete, and a recorded verification result.
 
-- [ ] **Step 1: Update the original spec and project guidance**
+- [x] **Step 1: Update the original spec and project guidance**
 
 In `docs/superpowers/specs/2026-11-28-fake-city-3d-design.md`, replace the `## Visual language` palette/type-accent/sky/light/buildings/labels bullets with a short section pointing to the approved dark design and restating that it supersedes the old bright palette. Leave layout, camera, interaction, architecture, performance and test sections unchanged.
 
@@ -375,18 +383,18 @@ In `README.md`, update any visual description and file-responsibility wording so
 
 In `docs/superpowers/plans/2026-11-28-fake-city-3d.md`, add one status line noting that the visual refresh supersedes its bright palette section.
 
-- [ ] **Step 2: Check for stale guidance colours**
+- [x] **Step 2: Check for stale guidance colours**
 
-Run: `grep -R -n '#5aa9e6\|#d8ecf8\|#f2ede2\|#e2d9c8\|#c26b4d\|#6fae5a\|#e8d2a6\|#39b7c4\|#1f7f9c\|#f3fbfc' AGENTS.md README.md docs/superpowers`
+Run: `grep -R -n --exclude=2026-11-28-dark-map-visual-refresh.md '#5aa9e6\|#d8ecf8\|#f2ede2\|#e2d9c8\|#c26b4d\|#6fae5a\|#e8d2a6\|#39b7c4\|#1f7f9c\|#f3fbfc' AGENTS.md README.md docs/superpowers`
 
-Expected: no matches outside historical git history. If a match appears, update that line before continuing.
+Expected: no matches outside this plan's own grep instruction and historical git history. If a match appears, update that line before continuing.
 
-- [ ] **Step 3: Run the full verification gate**
+- [x] **Step 3: Run the full verification gate**
 
 Run: `pnpm typecheck && pnpm test && pnpm build`
 Expected: typecheck clean, all tests passing, production build clean. Record the test count and any non-blocking warnings.
 
-- [ ] **Step 4: Record manual browser checks**
+- [x] **Step 4: Record manual browser checks**
 
 In this plan, replace each unchecked task box with `[x]` and add a note under the plan header with the verification result. Confirm or mark as pending:
 - composition at 1280 × 800, 1440 × 900 and 1920 × 1080 reads as a dark map, not a bright game scene;
@@ -397,7 +405,7 @@ In this plan, replace each unchecked task box with `[x]` and add a note under th
 
 If no real WebGL browser is available, report these checks as pending rather than passed.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add docs/superpowers/specs/2026-11-28-fake-city-3d-design.md AGENTS.md README.md docs/superpowers/plans/2026-11-28-fake-city-3d.md docs/superpowers/plans/2026-11-28-dark-map-visual-refresh.md

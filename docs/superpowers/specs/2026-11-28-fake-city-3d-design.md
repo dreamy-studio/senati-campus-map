@@ -138,26 +138,18 @@ The town is called **Carabayork**; the name appears in a small title chip. Renam
 
 ## Visual language
 
-- **Palette** (`src/city/palette.ts`):
-  sky top `#5aa9e6`, horizon `#d8ecf8`; fog `#d8ecf8`; sun `#fff3da`;
-  asphalt `#3c4149`, sidewalk `#cfc9bd`, kerb `#e5e0d5`, road marking `#f4f1e8`;
-  wall `#f2ede2`, wall shade `#e2d9c8`, glass `#7fb6d9`, flat roof `#d9d3c6`,
-  terracotta `#c26b4d`, grass `#6fae5a`, park lawn `#5aa05a`, sand `#e8d2a6`,
-  water shallow `#39b7c4`, water deep `#1f7f9c`, foam `#f3fbfc`.
-- **Type accents:** education violet `#9b7ede`, health coral `#ef6f6c`, safety slate `#6b7a8f`,
-  shopping amber `#f2b134`, food orange `#f08a3c`, leisure pink `#e56b9f`, transport teal
-  `#2ec4b6`, sport lime `#8bc34a`, park green `#5aa05a`, community sky `#5aa9e6`.
-- **Sky:** CSS gradient behind a transparent canvas (`#5aa9e6` → `#d8ecf8`), fog matching the
-  horizon. No skybox geometry.
-- **Light:** hemisphere (sky `#d8ecf8`, ground `#e8d2a6`, 0.6) plus warm directional sun from
-  `(220, 380, 160)` with soft shadows (2048 map, orthographic bounds ±420).
-- **Buildings:** light cream masses, glass-blue window grids from a shared procedural canvas
-  texture, flat roofs with parapets and rooftop units, type-coloured signage band on the street
-  facade. Residential: small boxes with terracotta hip roofs.
-- **Ground:** flat-shaded asphalt, sidewalks, dashed centre lines, zebra crossings, kerbs.
-- **Labels:** dark pill (`#12151b`/90, white text, 12 px semibold) with a 3 px type-coloured left
-  bar, floating 2–3 m above the roof. The district label is a green sign. Labels are DOM nodes
-  projected each frame; they never block pointer events.
+The visual language is defined by `docs/superpowers/specs/2026-11-28-dark-map-visual-design.md`.
+That approved design supersedes the bright palette recorded here earlier.
+
+- **Palette:** `src/city/palette.ts` is the single source of truth for the dark map: near-black sky
+  and fog, slate roads, cool grey buildings, muted park green and dark teal water. Landmark accents
+  are desaturated, and hover is the only strong colour moment.
+- **Sky and light:** a dark CSS gradient sits behind the transparent canvas and fog matches the
+  horizon. A neutral directional light and reduced hemisphere light cast soft map shadows.
+- **Buildings and ground:** neutral wall, glass and roof tones; houses use `residentialRoof`. No
+  geometry changes were made by the visual refresh.
+- **Labels and UI:** dark label chips carry muted type bars; always-on outlines stay quiet.
+  Tooltip, title chip, loading overlay and error overlay use the dark UI tokens in `src/theme.ts`.
 
 ## Camera and interaction
 

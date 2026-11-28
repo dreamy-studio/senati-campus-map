@@ -54,13 +54,25 @@ There is no `pnpm data` command: there is no data source to refresh.
 - **Closed landmark type table.** `LandmarkType` in `src/city/types.ts` has exactly nine values:
   education, health, safety, shopping, food, leisure, transport, sport and park. Labels and accent
   colours live in `src/city/palette.ts`. Do not invent ad-hoc types or categories.
-- **Fixed palette.** `PALETTE` in `src/city/palette.ts` is the source of truth: sky `#5aa9e6`,
-  horizon/fog `#d8ecf8`, sun `#fff3da`, asphalt `#3c4149`, sidewalk `#cfc9bd`, kerb `#e5e0d5`,
-  road marking `#f4f1e8`, wall `#f2ede2`, wall shade `#e2d9c8`, glass `#7fb6d9`, flat roof
-  `#d9d3c6`, terracotta `#c26b4d`, grass `#6fae5a`, park lawn `#5aa05a`, sand `#e8d2a6`, water
-  shallow `#39b7c4`, water deep `#1f7f9c`, foam `#f3fbfc`, plus the type accents (education
-  violet, health coral, safety slate, shopping amber, food orange, leisure pink, transport teal,
-  sport lime, park green). UI chrome tokens are in `src/theme.ts`.
+- **Fixed dark palette.** `PALETTE` in `src/city/palette.ts` is the source of truth. Scene colours
+  follow the approved dark GIS design:
+
+  | Token | Value | Token | Value |
+  | --- | --- | --- | --- |
+  | `skyTop` | `#0f141a` | `horizon` | `#0a0e12` |
+  | `fog` | `#0a0e12` | `sun` | `#e8eef5` |
+  | `asphalt` | `#1b2027` | `sidewalk` | `#272e36` |
+  | `kerb` | `#333b44` | `roadMarking` | `#8d99a6` |
+  | `wall` | `#87929d` | `wallShade` | `#5f6a75` |
+  | `glass` | `#39434d` | `flatRoof` | `#9aa5af` |
+  | `residentialRoof` | `#6b7480` | `grass` | `#1b2a22` |
+  | `parkLawn` | `#1e332a` | `sand` | `#3b382f` |
+  | `waterShallow` | `#19404d` | `waterDeep` | `#102b35` |
+  | `foam` | `#4a6a74` | | |
+
+  Landmark accents: education `#9aa7c7`, health `#d18f8b`, safety `#8f9bab`, shopping `#c8a66b`,
+  food `#c58f6b`, leisure `#b989a4`, transport `#6eaaa7`, sport `#91a86f`, park `#6f9a7a`,
+  community `#6f97b5`. UI chrome tokens are in `src/theme.ts`.
 - **One camera: the overview.** No mode switch, first-person view or pointer lock. The sky is the
   CSS gradient behind a transparent canvas; no skybox geometry.
 - **Camera values.** Initial target `(0, 0, 0)`, azimuth `0`, polar `42°`, distance `600`,
@@ -86,10 +98,12 @@ There is no `pnpm data` command: there is no data source to refresh.
 | `src/scene/CityCanvas.tsx` | WebGL probe, `<Canvas>` (DPR `[1, 2]`, fov 45), scene tree and status. |
 | `src/scene/City.tsx` | Ground plane, instanced roads, markings and sidewalks; park, fountain, field and goals. |
 | `src/scene/Landmarks.tsx` | Masses, signage, `EdgesGeometry` outlines, raycast hover and ground ring. |
+| `src/scene/landmarkVisuals.ts` | Palette-independent outline, sign and ring opacity constants. |
 | `src/scene/Residential.tsx` | Instanced house bodies and hip roofs. |
 | `src/scene/Props.tsx` | Instanced palms/trees/props/umbrellas, clock-driven cars and static buses. |
 | `src/scene/Coast.tsx` | Promenade and railing, sloped sand plane and one animated ocean shader. |
-| `src/scene/Lights.tsx` | Hemisphere light, warm shadow-casting sun (2048 map), fog. |
+| `src/scene/Lights.tsx` | Hemisphere light, neutral shadow-casting sun (2048 map), fog. |
+| `src/scene/lighting.ts` | Palette-derived neutral light and fog constants. |
 | `src/scene/Labels.tsx` | DOM label layer; per-frame projection, declutter and opacity writes. |
 | `src/scene/labelBridge.ts` | Imperative channel carrying camera, viewport and anchors to labels. |
 | `src/scene/labelLayout.ts` | Pure priority-sorted declutter: two 24 px nudges, then fade. |
@@ -106,8 +120,8 @@ There is no `pnpm data` command: there is no data source to refresh.
 | `src/ui/ErrorOverlay.tsx` | WebGL/renderer failure message with a Retry callback. |
 | `src/App.tsx` | Full-viewport shell and overlay composition. |
 | `src/store.ts` | Zustand store: `sceneStatus`, `sceneError`, `hoveredId`. |
-| `src/theme.ts`, `src/index.css` | UI tokens, sky gradient, reduced-motion and reduced-transparency rules. |
-| `docs/superpowers/` | Design spec and implementation plan; update docs when behaviour changes. |
+| `src/theme.ts`, `src/index.css` | Dark UI tokens, CSS page gradient, reduced-motion and reduced-transparency rules. |
+| `docs/superpowers/` | Design spec in `specs/` and implementation plan in `plans/`. |
 
 Pure logic lives in `src/city` and the `.ts` helpers under `src/scene` so it can be unit tested in
 jsdom. Scene composition and interaction glue live in `.tsx` files.

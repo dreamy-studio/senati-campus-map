@@ -7,11 +7,18 @@ low-rise residential bands, a palm-lined promenade, a sloping beach and an anima
 There is no map data source. Every building, road, tree, car, wave and label is authored in this
 repository or generated in code at runtime; nothing is fetched at page load.
 
+## Visual style
+
+Carabayork is presented as a dark GIS-style 3D basemap: near-black ground and fog, slate roads,
+cool grey buildings, muted park green and dark teal water. Landmark outlines and label bars use
+restrained accents, and hover is the only strong colour moment. The CSS gradient, UI chrome,
+loading overlay and error overlay follow the same dark palette.
+
 ## Landmarks
 
-Thirteen landmarks sit in the grid. Each has an always-on type-coloured outline and a DOM label.
-Hovering one brightens its outline, adds a ground ring and shows a name/type tooltip at the top
-centre. There is no click interaction and no legend.
+Thirteen landmarks sit in the grid. Each has an always-on muted type-coloured outline and a DOM
+label. Hovering one brightens its outline, adds a ground ring and shows a name/type tooltip at the
+top centre. There is no click interaction and no legend.
 
 - **North row:** School, Public Library, Hospital, Pharmacy, Police Station
 - **Second row:** Supermarket, Central Park, Restaurant, Bakery
@@ -61,7 +68,7 @@ There is no data-fetch command: the town is defined in source code. Run
 | Path | Responsibility |
 | --- | --- |
 | `src/city/types.ts` | `Landmark`, `Block`, `Road`, `CityModel` and coast types; closed landmark type union. |
-| `src/city/palette.ts` | Fixed palette, landmark type labels and accent colours. |
+| `src/city/palette.ts` | Dark map palette, landmark type labels and accent colours. |
 | `src/city/layout.ts` | Pure grid, roads and 13 landmark specs; `buildCity()`. |
 | `src/city/residential.ts` | Seeded (`20261128`) low-rise house generator. |
 | `src/city/props.ts` | Deterministic palms, trees, lamps, benches and beach props. |
@@ -70,10 +77,12 @@ There is no data-fetch command: the town is defined in source code. Run
 | `src/scene/CityCanvas.tsx` | WebGL check, `<Canvas>` setup, scene tree and ready status. |
 | `src/scene/City.tsx` | Ground, roads, markings, park, fountain and football field. |
 | `src/scene/Landmarks.tsx` | Landmark masses, signage, outlines, hover raycast and ring. |
+| `src/scene/landmarkVisuals.ts` | Outline, sign and ring opacity constants. |
 | `src/scene/Residential.tsx` | Instanced houses and hip roofs. |
 | `src/scene/Props.tsx` | Instanced palms, trees, lamps, benches, beach props, cars and buses. |
 | `src/scene/Coast.tsx` | Promenade, railing, sand ramp and the ocean shader. |
-| `src/scene/Lights.tsx` | Hemisphere light, shadow-casting sun and fog. |
+| `src/scene/Lights.tsx` | Hemisphere light, neutral shadow-casting sun and fog. |
+| `src/scene/lighting.ts` | Palette-derived neutral light and fog constants. |
 | `src/scene/Labels.tsx` | DOM label layer projected from the live camera. |
 | `src/scene/labelBridge.ts` | Imperative camera/size bridge between the render loop and labels. |
 | `src/scene/labelLayout.ts` | Pure priority-based label decluttering. |
@@ -87,7 +96,7 @@ There is no data-fetch command: the town is defined in source code. Run
 | `src/ui/` | Title chip, tooltip, loading overlay, error overlay with retry. |
 | `src/App.tsx` | Full-viewport shell (`h-dvh overflow-hidden`) and overlay composition. |
 | `src/store.ts` | Zustand store: `sceneStatus`, `sceneError`, `hoveredId`. |
-| `src/theme.ts`, `src/index.css` | UI chrome tokens, sky gradient and reduced-motion rules. |
+| `src/theme.ts`, `src/index.css` | Dark UI tokens, CSS page gradient and reduced-motion rules. |
 | `docs/superpowers/` | Design spec in `specs/` and implementation plan in `plans/`. |
 
 Pure logic lives in `src/city` and the `.ts` helpers under `src/scene` so it can be unit tested in
@@ -106,8 +115,8 @@ jsdom. WebGL rendering is verified by hand in a browser.
 These require a real browser with WebGL (jsdom cannot run them). At 1280 × 800, 1440 × 900 and
 1920 × 1080:
 
-1. The initial view shows ocean and beach at the bottom, park in the centre and legible landmarks;
-   the page never scrolls.
+1. The initial view reads as a dark map: ocean and beach at the bottom, park in the centre and
+   legible landmarks against the dark ground; the page never scrolls.
 2. Left-drag pans, wheel zoom reaches both clamps, right/Ctrl-drag rotates inverted, and vertical
    drag tilts up to the polar limit.
 3. All 13 landmarks show outlines and labels; hover brightens one and shows ring and tooltip;
