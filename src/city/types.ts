@@ -31,6 +31,7 @@ export interface Road {
   width: number
   from: number
   to: number
+  kind: 'arterial' | 'local'
 }
 
 export interface Landmark {

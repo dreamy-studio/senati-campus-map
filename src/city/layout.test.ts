@@ -1,4 +1,3 @@
-// src/city/layout.test.ts
 import { buildCity, blockRect, GRID } from './layout'
 
 const EXPECTED = [
@@ -52,19 +51,50 @@ it('never overlaps two footprints', () => {
   }
 })
 
-it('spans a 5 by 4 grid with 11 roads', () => {
+it('spans a 13 by 9 grid with 24 roads around the unchanged core', () => {
   const city = buildCity()
-  expect(GRID).toMatchObject({ cols: 5, rows: 4, blockWidth: 90, blockDepth: 70, streetWidth: 18 })
-  expect(city.blocks).toHaveLength(20)
-  expect(city.bounds).toEqual({ x: 0, z: 0, width: 558, depth: 370 })
-  expect(city.roads).toHaveLength(11)
+  expect(GRID).toMatchObject({
+    minCol: -4,
+    maxCol: 8,
+    minRow: -5,
+    maxRow: 3,
+    cols: 13,
+    rows: 9,
+    blockWidth: 90,
+    blockDepth: 70,
+    streetWidth: 18,
+  })
+  expect(city.blocks).toHaveLength(117)
+  expect(city.bounds).toEqual({ x: 0, z: -220, width: 1422, depth: 810 })
+  expect(city.roads).toHaveLength(24)
   expect(city.roads.filter((r) => r.axis === 'z').map((r) => r.center)).toEqual([
-    -270, -162, -54, 54, 162, 270,
+    -702, -594, -486, -378, -270, -162, -54, 54, 162, 270, 378, 486, 594, 702,
   ])
   expect(city.roads.filter((r) => r.axis === 'x').map((r) => r.center)).toEqual([
-    -176, -88, 0, 88, 176,
+    -616, -528, -440, -352, -264, -176, -88, 0, 88, 176,
   ])
   expect(blockRect(0, 0)).toEqual({ x: -216, z: -132, width: 90, depth: 70 })
+  expect(blockRect(-4, -5)).toEqual({ x: -648, z: -572, width: 90, depth: 70 })
+  expect(blockRect(8, 3)).toEqual({ x: 648, z: 132, width: 90, depth: 70 })
+})
+
+it('classes every third street as arterial and keeps roads inside the bounds', () => {
+  const city = buildCity()
+  expect(city.roads.filter((r) => r.kind === 'arterial')).toHaveLength(9)
+  expect(city.roads.filter((r) => r.kind === 'local')).toHaveLength(15)
+
+  const extents = city.roads.flatMap((road) => {
+    const half = road.width / 2
+    return road.axis === 'z'
+      ? [{ min: road.center - half, max: road.center + half }]
+      : [{ min: road.from, max: road.to }]
+  })
+  expect(Math.min(...extents.map((extent) => extent.min))).toBe(-711)
+  expect(Math.max(...extents.map((extent) => extent.max))).toBe(711)
+
+  const horizontal = city.roads.filter((road) => road.axis === 'x')
+  expect(Math.min(...horizontal.map((road) => road.center - road.width / 2))).toBe(-625)
+  expect(Math.max(...horizontal.map((road) => road.center + road.width / 2))).toBe(185)
 })
 
 it('lays out the park, field, coast and district label', () => {
@@ -80,7 +110,7 @@ it('lays out the park, field, coast and district label', () => {
     oceanY: -0.9,
     waterlineZ: 245,
   })
-  expect(city.district).toEqual({ text: 'Residential Area', anchor: [300, 18, -215] })
+  expect(city.district).toEqual({ text: 'Greater Carabayork', anchor: [480, 18, -520] })
 })
 
 it('gives every landmark an outline and the park a ground footprint', () => {

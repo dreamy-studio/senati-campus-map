@@ -1,22 +1,39 @@
 import type { Block, CityModel, Landmark, LandmarkType, Rect, Road } from './types'
 
+const MIN_COL = -4
+const MAX_COL = 8
+const MIN_ROW = -5
+const MAX_ROW = 3
+
 export const GRID = {
-  cols: 5,
-  rows: 4,
+  minCol: MIN_COL,
+  maxCol: MAX_COL,
+  minRow: MIN_ROW,
+  maxRow: MAX_ROW,
+  cols: MAX_COL - MIN_COL + 1,
+  rows: MAX_ROW - MIN_ROW + 1,
   blockWidth: 90,
   blockDepth: 70,
   streetWidth: 18,
 } as const
 
-export const CITY_BOUNDS: Rect = { x: 0, z: 0, width: 558, depth: 370 }
-
 const FIRST_BLOCK_X = -261
 const FIRST_BLOCK_Z = -167
 const COLUMN_PITCH = GRID.blockWidth + GRID.streetWidth
 const ROW_PITCH = GRID.blockDepth + GRID.streetWidth
+const HALF_STREET = GRID.streetWidth / 2
 
-const VERTICAL_STREET_CENTERS = [-270, -162, -54, 54, 162, 270]
-const HORIZONTAL_STREET_CENTERS = [-176, -88, 0, 88, 176]
+const MIN_X = FIRST_BLOCK_X + MIN_COL * COLUMN_PITCH - GRID.streetWidth
+const MAX_X = FIRST_BLOCK_X + (MAX_COL + 1) * COLUMN_PITCH
+const MIN_Z = FIRST_BLOCK_Z + MIN_ROW * ROW_PITCH - GRID.streetWidth
+const MAX_Z = FIRST_BLOCK_Z + (MAX_ROW + 1) * ROW_PITCH
+
+export const CITY_BOUNDS: Rect = {
+  x: (MIN_X + MAX_X) / 2,
+  z: (MIN_Z + MAX_Z) / 2,
+  width: MAX_X - MIN_X,
+  depth: MAX_Z - MIN_Z,
+}
 
 interface LandmarkSpec {
   id: string
@@ -56,33 +73,46 @@ export function blockRect(col: number, row: number): Rect {
 
 function buildBlocks(): Block[] {
   const blocks: Block[] = []
-  for (let row = 0; row < GRID.rows; row += 1) {
-    for (let col = 0; col < GRID.cols; col += 1) {
+  for (let row = MIN_ROW; row <= MAX_ROW; row += 1) {
+    for (let col = MIN_COL; col <= MAX_COL; col += 1) {
       blocks.push({ col, row, rect: blockRect(col, row) })
     }
   }
   return blocks
 }
 
+function roadKind(index: number): Road['kind'] {
+  return index % 3 === 0 ? 'arterial' : 'local'
+}
+
 function buildRoads(): Road[] {
-  return [
-    ...VERTICAL_STREET_CENTERS.map((center, index) => ({
-      id: `z-${index}`,
-      axis: 'z' as const,
-      center,
+  const roads: Road[] = []
+
+  for (let col = MIN_COL; col <= MAX_COL + 1; col += 1) {
+    roads.push({
+      id: `v-${col}`,
+      axis: 'z',
+      center: FIRST_BLOCK_X + col * COLUMN_PITCH - HALF_STREET,
       width: GRID.streetWidth,
-      from: -CITY_BOUNDS.depth / 2,
-      to: CITY_BOUNDS.depth / 2,
-    })),
-    ...HORIZONTAL_STREET_CENTERS.map((center, index) => ({
-      id: `x-${index}`,
-      axis: 'x' as const,
-      center,
+      from: MIN_Z,
+      to: MAX_Z,
+      kind: roadKind(col - MIN_COL),
+    })
+  }
+
+  for (let row = MIN_ROW; row <= MAX_ROW + 1; row += 1) {
+    roads.push({
+      id: `h-${row}`,
+      axis: 'x',
+      center: FIRST_BLOCK_Z + row * ROW_PITCH - HALF_STREET,
       width: GRID.streetWidth,
-      from: -CITY_BOUNDS.width / 2,
-      to: CITY_BOUNDS.width / 2,
-    })),
-  ]
+      from: MIN_X,
+      to: MAX_X,
+      kind: roadKind(row - MIN_ROW),
+    })
+  }
+
+  return roads
 }
 
 function buildLandmarks(): Landmark[] {
@@ -118,6 +148,6 @@ export function buildCity(): CityModel {
       oceanY: -0.9,
       waterlineZ: 245,
     },
-    district: { text: 'Residential Area', anchor: [300, 18, -215] },
+    district: { text: 'Greater Carabayork', anchor: [480, 18, -520] },
   }
 }

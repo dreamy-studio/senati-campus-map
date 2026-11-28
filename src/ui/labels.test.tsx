@@ -14,7 +14,7 @@ it('keeps every landmark name in the DOM', () => {
   ]) {
     expect(screen.getByText(name)).toBeInTheDocument()
   }
-  expect(screen.getByText('Residential Area')).toBeInTheDocument()
+  expect(screen.getByText('Greater Carabayork')).toBeInTheDocument()
 })
 
 it('uses a muted type bar that brightens on hover', () => {
@@ -29,5 +29,5 @@ it('uses a muted type bar that brightens on hover', () => {
   act(() => useAppStore.getState().setHovered('hospital'))
   rerender(<Labels />)
   expect(bar).toHaveStyle({ opacity: '1' })
-  expect(hospital).toHaveClass('ring-[#6f97b5]/70')
+  expect(hospital).toHaveClass('ring-[#5aa9e6]/70')
 })

@@ -9,10 +9,10 @@ export interface OrbitState {
 
 export const CAMERA_LIMITS = {
   polar: { min: 8, max: 60 },
-  distance: { min: 140, max: 900 },
+  distance: { min: 300, max: 2000 },
   target: {
-    x: { min: -320, max: 320 },
-    z: { min: -260, max: 320 },
+    x: { min: -900, max: 900 },
+    z: { min: -700, max: 300 },
   },
 } as const
 
@@ -29,10 +29,10 @@ function normalizeAzimuth(degrees: number): number {
 
 export function initialCamera(): OrbitState {
   return {
-    target: { x: 0, y: 0, z: 0 },
+    target: { x: 0, y: 0, z: -180 },
     azimuth: 0,
     polar: 42,
-    distance: 600,
+    distance: 1050,
   }
 }
 

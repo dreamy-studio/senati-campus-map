@@ -1,16 +1,16 @@
 import { cameraPosition, initialCamera, pan, rotate, zoom } from './camera'
 
-it('starts over the town looking north from the sea', () => {
+it('starts over the expanded town looking north from the sea', () => {
   expect(initialCamera()).toEqual({
-    target: { x: 0, y: 0, z: 0 },
+    target: { x: 0, y: 0, z: -180 },
     azimuth: 0,
     polar: 42,
-    distance: 600,
+    distance: 1050,
   })
   const [x, y, z] = cameraPosition(initialCamera())
   expect(x).toBeCloseTo(0, 6)
-  expect(y).toBeCloseTo(600 * Math.cos((42 * Math.PI) / 180), 6)
-  expect(z).toBeCloseTo(600 * Math.sin((42 * Math.PI) / 180), 6)
+  expect(y).toBeCloseTo(1050 * Math.cos((42 * Math.PI) / 180), 6)
+  expect(z).toBeCloseTo(-180 + 1050 * Math.sin((42 * Math.PI) / 180), 6)
 })
 
 it('rotates inverted at 0.4 degrees per pixel and tilts at 0.5', () => {
@@ -31,17 +31,17 @@ it('clamps polar between 8 and 60 degrees', () => {
 })
 
 it('zooms with the wheel and clamps distance', () => {
-  expect(zoom(initialCamera(), 0).distance).toBe(600)
-  expect(zoom(initialCamera(), 100).distance).toBeCloseTo(663.1, 1)
-  expect(zoom(initialCamera(), -10000).distance).toBe(140)
-  expect(zoom(initialCamera(), 10000).distance).toBe(900)
+  expect(zoom(initialCamera(), 0).distance).toBe(1050)
+  expect(zoom(initialCamera(), 100).distance).toBeCloseTo(1160.43, 2)
+  expect(zoom(initialCamera(), -10000).distance).toBe(300)
+  expect(zoom(initialCamera(), 10000).distance).toBe(2000)
 })
 
-it('pans with the cursor and clamps the target', () => {
+it('pans with the cursor and clamps the target to the expanded map', () => {
   const panned = pan(initialCamera(), 100, 100, 1000, 45)
-  expect(panned.target.x).toBeCloseTo(-49.7, 1)
-  expect(panned.target.z).toBeCloseTo(-49.7, 1)
+  expect(panned.target.x).toBeCloseTo(-87, 1)
+  expect(panned.target.z).toBeCloseTo(-267, 1)
   const clamped = pan(initialCamera(), -100000, -100000, 1000, 45)
-  expect(clamped.target.x).toBe(320)
-  expect(clamped.target.z).toBe(320)
+  expect(clamped.target.x).toBe(900)
+  expect(clamped.target.z).toBe(300)
 })
