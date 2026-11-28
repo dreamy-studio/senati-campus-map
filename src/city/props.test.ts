@@ -5,7 +5,7 @@ it('lines the promenade with palms and puts jacarandas in the park', () => {
   const trees = buildTrees()
   expect(trees.filter((t) => t.variant === 'palm').length).toBeGreaterThanOrEqual(40)
   expect(trees.filter((t) => t.variant === 'jacaranda').length).toBeGreaterThanOrEqual(4)
-  expect(trees.every((t) => t.x >= -600 && t.x <= 600)).toBe(true)
+  expect(trees.every((t) => t.x >= -720 && t.x <= 720)).toBe(true)
 })
 
 it('places lamps and benches along the promenade', () => {

@@ -53,8 +53,8 @@ export function buildTrees(): Tree[] {
     }
   })
   const cornerTrees: Tree[] = []
-  for (let row = 0; row < GRID.rows; row += 1) {
-    for (let col = 0; col < GRID.cols; col += 1) {
+  for (let row = GRID.minRow; row <= GRID.maxRow; row += 1) {
+    for (let col = GRID.minCol; col <= GRID.maxCol; col += 1) {
       const { x, z, width, depth } = blockRect(col, row)
       const insetX = width / 2 - 6
       const insetZ = depth / 2 - 6

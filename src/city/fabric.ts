@@ -1,21 +1,16 @@
 import { buildCity } from './layout'
 import { mulberry32 } from './random'
-import type { Block, CityModel, Rect } from './types'
+import type { CityModel, Rect } from './types'
+import { isOuterBlock, zoneForBlock } from './zoning'
 
-export interface FabricBuilding {
-  x: number
-  z: number
-  width: number
-  depth: number
+export type FabricBuildingKind = 'low' | 'mid' | 'tower'
+
+export interface FabricBuilding extends Rect {
   height: number
+  kind: FabricBuildingKind
 }
 
-export interface GreenPatch {
-  x: number
-  z: number
-  width: number
-  depth: number
-}
+export type GreenPatch = Rect
 
 export interface Fabric {
   buildings: FabricBuilding[]
@@ -23,70 +18,86 @@ export interface Fabric {
 }
 
 const DEFAULT_SEED = 20261128
-const BLOCK_INSET = 6
+const BLOCK_INSET = 5
 const LOT_GAP = 3
-const COLUMNS = 3
-const ROWS = 2
-const MIN_FILL = 0.72
-const MAX_FILL = 0.86
-const MIN_HEIGHT = 6
-const MAX_HEIGHT = 14
+const MIN_FILL = 0.7
+const MAX_FILL = 0.9
 
-function overlaps(a: Rect, b: Rect): boolean {
-  return Math.abs(a.x - b.x) < (a.width + b.width) / 2
-    && Math.abs(a.z - b.z) < (a.depth + b.depth) / 2
+interface LotGrid {
+  columns: number
+  rows: number
 }
 
-function hasLandmark(block: Block, city: CityModel): boolean {
-  return city.landmarks.some(
-    (landmark) => landmark.block.col === block.col && landmark.block.row === block.row,
-  )
+function gridFor(roll: number): LotGrid {
+  if (roll < 0.34) return { columns: 2, rows: 2 }
+  if (roll < 0.67) return { columns: 3, rows: 2 }
+  return { columns: 3, rows: 3 }
 }
 
-function isParkOrField(block: Block, city: CityModel): boolean {
-  return overlaps(block.rect, city.park) || overlaps(block.rect, city.field)
+function kindFor(roll: number, outer: boolean): FabricBuildingKind {
+  const towerChance = outer ? 0.12 : 0.03
+  const midChance = outer ? 0.32 : 0.38
+  if (roll < towerChance) return 'tower'
+  if (roll < towerChance + midChance) return 'mid'
+  return 'low'
 }
 
-/** Deterministic infill for the blocks that have no landmark, park or field. */
+function heightFor(kind: FabricBuildingKind, random: () => number): number {
+  if (kind === 'tower') return 24 + random() * 20
+  if (kind === 'mid') return 12 + random() * 14
+  return 6 + random() * 8
+}
+
+function lotAt(interior: Rect, grid: LotGrid, column: number, row: number): Rect {
+  const lotWidth = interior.width / grid.columns
+  const lotDepth = interior.depth / grid.rows
+  return {
+    x: interior.x - interior.width / 2 + (column + 0.5) * lotWidth,
+    z: interior.z - interior.depth / 2 + (row + 0.5) * lotDepth,
+    width: lotWidth - LOT_GAP,
+    depth: lotDepth - LOT_GAP,
+  }
+}
+
+/** Deterministic infill for the mixed blocks of the wider city. */
 export function buildFabric(seed: number = DEFAULT_SEED): Fabric {
-  const city = buildCity()
+  const city: CityModel = buildCity()
   const random = mulberry32(seed)
   const buildings: FabricBuilding[] = []
   const greens: GreenPatch[] = []
 
   for (const block of city.blocks) {
-    if (hasLandmark(block, city) || isParkOrField(block, city)) continue
+    if (zoneForBlock(block, city) !== 'mixed') continue
 
-    const interior = {
+    const interior: Rect = {
       x: block.rect.x,
       z: block.rect.z,
       width: block.rect.width - BLOCK_INSET * 2,
       depth: block.rect.depth - BLOCK_INSET * 2,
     }
-    const lotWidth = interior.width / COLUMNS
-    const lotDepth = interior.depth / ROWS
+    const grid = gridFor(random())
+    const greenLot = Math.floor(random() * grid.columns * grid.rows)
+    let lotIndex = 0
 
-    for (let row = 0; row < ROWS; row += 1) {
-      for (let column = 0; column < COLUMNS; column += 1) {
-        const lot = {
-          x: interior.x - interior.width / 2 + (column + 0.5) * lotWidth,
-          z: interior.z - interior.depth / 2 + (row + 0.5) * lotDepth,
-          width: lotWidth - LOT_GAP,
-          depth: lotDepth - LOT_GAP,
-        }
-
-        if (row === 0 && column === 1) {
+    for (let row = 0; row < grid.rows; row += 1) {
+      for (let column = 0; column < grid.columns; column += 1) {
+        const lot = lotAt(interior, grid, column, row)
+        if (lotIndex === greenLot) {
           greens.push(lot)
+          lotIndex += 1
           continue
         }
+        lotIndex += 1
 
         const fill = MIN_FILL + random() * (MAX_FILL - MIN_FILL)
+        const kind = kindFor(random(), isOuterBlock(block))
         buildings.push({
           x: lot.x,
           z: lot.z,
           width: lot.width * fill,
           depth: lot.depth * fill,
-          height: MIN_HEIGHT + random() * (MAX_HEIGHT - MIN_HEIGHT),
+          height: heightFor(kind, random),
+          kind,
         })
       }
     }

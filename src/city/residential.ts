@@ -1,5 +1,7 @@
+import { buildCity } from './layout'
 import { mulberry32 } from './random'
-import type { Rect } from './types'
+import type { CityModel, Rect } from './types'
+import { zoneForBlock } from './zoning'
 
 export interface House {
   x: number
@@ -10,62 +12,67 @@ export interface House {
   rotation: number
 }
 
-export const RESIDENTIAL_BANDS: Rect[] = [
-  { x: 0, z: -252.5, width: 680, depth: 135 },
-  { x: 329.5, z: -9, width: 101, depth: 352 },
-  { x: -329.5, z: -9, width: 101, depth: 352 },
-]
-
 const DEFAULT_SEED = 20261128
-const X_STEP = 28
-const Z_STEP = 26
-const MAX_FOOTPRINT = 14
+const BLOCK_INSET = 5
+const LOT_GAP = 3
+const MAX_WIDTH = 14
+const MAX_DEPTH = 12
 const MAX_JITTER = 2
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
-function positions(from: number, to: number, step: number): number[] {
-  const result: number[] = []
-  for (let value = from; value <= to; value += step) {
-    result.push(value)
+function lotAt(interior: Rect, column: number, row: number): Rect {
+  const lotWidth = interior.width / 2
+  const lotDepth = interior.depth / 2
+  return {
+    x: interior.x - interior.width / 2 + (column + 0.5) * lotWidth,
+    z: interior.z - interior.depth / 2 + (row + 0.5) * lotDepth,
+    width: lotWidth - LOT_GAP,
+    depth: lotDepth - LOT_GAP,
   }
-  return result
 }
 
-function buildBandHouses(band: Rect, random: () => number): House[] {
-  const minX = band.x - band.width / 2
-  const maxX = band.x + band.width / 2
-  const minZ = band.z - band.depth / 2
-  const maxZ = band.z + band.depth / 2
-  const xs = positions(minX + MAX_FOOTPRINT / 2, maxX - MAX_FOOTPRINT / 2, X_STEP)
-  const zs = positions(minZ + MAX_FOOTPRINT / 2, maxZ - MAX_FOOTPRINT / 2, Z_STEP)
-
+/** Four seeded low-rise houses in every residential-zone block. */
+export function buildHouses(seed: number = DEFAULT_SEED): House[] {
+  const city: CityModel = buildCity()
+  const random = mulberry32(seed)
   const houses: House[] = []
-  for (const z of zs) {
-    for (const x of xs) {
-      const width = 10 + random() * 4
-      const depth = 8 + random() * 4
-      const height = 5 + random() * 4
-      const rotation = random() < 0.5 ? 0 : Math.PI / 2
-      // Clamp with the larger dimension so both the declared and rotated
-      // footprints stay inside the band.
-      const half = MAX_FOOTPRINT / 2
-      houses.push({
-        x: clamp(x + (random() * 2 - 1) * MAX_JITTER, minX + half, maxX - half),
-        z: clamp(z + (random() * 2 - 1) * MAX_JITTER, minZ + half, maxZ - half),
-        width,
-        depth,
-        height,
-        rotation,
-      })
+
+  for (const block of city.blocks) {
+    if (zoneForBlock(block, city) !== 'residential') continue
+
+    const interior: Rect = {
+      x: block.rect.x,
+      z: block.rect.z,
+      width: block.rect.width - BLOCK_INSET * 2,
+      depth: block.rect.depth - BLOCK_INSET * 2,
+    }
+
+    for (let row = 0; row < 2; row += 1) {
+      for (let column = 0; column < 2; column += 1) {
+        const lot = lotAt(interior, column, row)
+        const width = 10 + random() * (MAX_WIDTH - 10)
+        const depth = 8 + random() * (MAX_DEPTH - 8)
+        const height = 5 + random() * 4
+        const rotation = random() < 0.5 ? 0 : Math.PI / 2
+        const halfX = rotation === 0 ? width / 2 : depth / 2
+        const halfZ = rotation === 0 ? depth / 2 : width / 2
+        const limitX = lot.width / 2 - halfX
+        const limitZ = lot.depth / 2 - halfZ
+
+        houses.push({
+          x: clamp(lot.x + (random() * 2 - 1) * MAX_JITTER, lot.x - limitX, lot.x + limitX),
+          z: clamp(lot.z + (random() * 2 - 1) * MAX_JITTER, lot.z - limitZ, lot.z + limitZ),
+          width,
+          depth,
+          height,
+          rotation,
+        })
+      }
     }
   }
-  return houses
-}
 
-export function buildHouses(seed: number = DEFAULT_SEED): House[] {
-  const random = mulberry32(seed)
-  return RESIDENTIAL_BANDS.flatMap((band) => buildBandHouses(band, random))
+  return houses
 }
