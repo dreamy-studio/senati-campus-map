@@ -22,6 +22,11 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
+function normalizeAzimuth(degrees: number): number {
+  const wrapped = degrees % 360
+  return wrapped < 0 ? wrapped + 360 : wrapped
+}
+
 export function initialCamera(): OrbitState {
   return {
     target: { x: 0, y: 0, z: 0 },
@@ -45,7 +50,7 @@ export function cameraPosition(state: OrbitState): Vec3 {
 export function rotate(state: OrbitState, dxPx: number, dyPx: number): OrbitState {
   return {
     ...state,
-    azimuth: state.azimuth - 0.4 * dxPx,
+    azimuth: normalizeAzimuth(state.azimuth - 0.4 * dxPx),
     polar: clamp(
       state.polar + 0.5 * dyPx,
       CAMERA_LIMITS.polar.min,

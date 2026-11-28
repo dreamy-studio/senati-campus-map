@@ -14,8 +14,15 @@ it('starts over the town looking north from the sea', () => {
 })
 
 it('rotates inverted at 0.4 degrees per pixel and tilts at 0.5', () => {
-  expect(rotate(initialCamera(), 10, 0).azimuth).toBeCloseTo(-4, 6)
+  // 356° is the normalized form of -4°: the sign is still inverted.
+  expect(rotate(initialCamera(), 10, 0).azimuth).toBeCloseTo(356, 6)
   expect(rotate(initialCamera(), 0, 10).polar).toBeCloseTo(47, 6)
+})
+
+it('wraps azimuth into [0, 360)', () => {
+  expect(rotate({ ...initialCamera(), azimuth: 359 }, -10, 0).azimuth).toBeCloseTo(3, 6)
+  expect(rotate(initialCamera(), -1000, 0).azimuth).toBeCloseTo(40, 6)
+  expect(rotate(initialCamera(), 1000, 0).azimuth).toBeCloseTo(320, 6)
 })
 
 it('clamps polar between 8 and 60 degrees', () => {
