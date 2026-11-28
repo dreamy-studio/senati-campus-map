@@ -3,6 +3,7 @@ import { useEffect, useMemo } from 'react'
 import { useAppStore } from '../store'
 import { CameraRig } from './CameraRig'
 import { City } from './City'
+import { Coast } from './Coast'
 import { labelAnchors, labelBridge } from './labelBridge'
 import { Landmarks } from './Landmarks'
 import { Lights } from './Lights'
@@ -51,6 +52,7 @@ export function CityCanvas() {
       <Landmarks />
       <Residential />
       <Props />
+      <Coast />
     </Canvas>
   )
 }
