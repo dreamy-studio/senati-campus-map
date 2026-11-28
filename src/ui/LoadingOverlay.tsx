@@ -16,10 +16,12 @@ export function LoadingOverlay() {
     >
       <div className="flex flex-col items-center gap-3">
         <div
-          className="h-8 w-8 animate-spin rounded-full border-2 border-white/20"
-          style={{ borderTopColor: THEME.accent }}
+          className="h-8 w-8 animate-spin rounded-full border-2"
+          style={{ borderColor: THEME.muted, borderTopColor: THEME.accent }}
         />
-        <span className="text-sm font-medium text-gray-400">Building Carabayork…</span>
+        <span className="text-sm font-medium" style={{ color: THEME.muted }}>
+          Building Carabayork…
+        </span>
       </div>
     </div>
   )

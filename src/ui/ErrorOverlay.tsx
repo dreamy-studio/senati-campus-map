@@ -1,4 +1,6 @@
+import type { CSSProperties } from 'react'
 import { useAppStore } from '../store'
+import { THEME } from '../theme'
 
 interface ErrorOverlayProps {
   onRetry?: () => void
@@ -12,15 +14,20 @@ export function ErrorOverlay({ onRetry }: ErrorOverlayProps) {
   if (sceneStatus !== 'error') return null
 
   const retry = onRetry ?? (() => setSceneStatus('loading'))
+  const buttonStyle = {
+    backgroundColor: THEME.accent,
+    '--tw-ring-color': THEME.accent,
+    '--tw-ring-offset-color': THEME.bg,
+  } as CSSProperties
 
   return (
     <div
       data-testid="error-overlay"
-      className="absolute inset-0 z-50 flex items-center justify-center bg-[#12151b]/95 p-6 reduce-blur"
+      className="absolute inset-0 z-50 flex items-center justify-center bg-[#0a0e12]/95 p-6 reduce-blur"
       role="alert"
     >
-      <div className="w-full max-w-md rounded-xl border border-red-500/30 bg-[#1f242e] p-6 text-center shadow-2xl">
-        <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-red-500/10 text-red-400">
+      <div className="w-full max-w-md rounded-xl border border-[#2a323b] bg-[#10151b] p-6 text-center shadow-2xl">
+        <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-[#dce4ec]">
           <svg
             className="h-6 w-6"
             fill="none"
@@ -37,15 +44,16 @@ export function ErrorOverlay({ onRetry }: ErrorOverlayProps) {
           </svg>
         </div>
 
-        <h2 className="mb-1.5 text-lg font-semibold text-white">3D view unavailable</h2>
-        <p className="mb-6 text-sm text-gray-400">
+        <h2 className="mb-1.5 text-lg font-semibold text-[#dce4ec]">3D view unavailable</h2>
+        <p className="mb-6 text-sm text-[#8d99a6]">
           {sceneError || 'Your browser could not start the 3D view.'}
         </p>
 
         <button
           type="button"
           onClick={retry}
-          className="inline-flex items-center justify-center rounded-lg bg-[#5aa9e6] px-4 py-2 text-xs font-semibold tracking-wide text-white shadow-md transition-colors hover:bg-[#4a98d5] focus:outline-none focus:ring-2 focus:ring-[#5aa9e6] focus:ring-offset-2 focus:ring-offset-[#12151b]"
+          style={buttonStyle}
+          className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-xs font-semibold tracking-wide text-white shadow-md transition-[filter] hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-offset-2"
         >
           Retry
         </button>

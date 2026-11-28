@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Matrix4 } from 'three'
 import { LANDMARK_TYPES } from '../city/palette'
 import { useAppStore } from '../store'
+import { LANDMARK_VISUALS } from './landmarkVisuals'
 import { labelBridge } from './labelBridge'
 import type { LabelRect } from './labelLayout'
 import { declutter } from './labelLayout'
@@ -79,8 +80,8 @@ export function Labels() {
         const accent = anchor.type ? LANDMARK_TYPES[anchor.type].color : null
         const highlighted = anchor.id === hoveredId
         const base = accent
-          ? 'bg-[#12151b]/90 py-1 pl-[11px] pr-2'
-          : 'bg-[#14532d]/90 px-3 py-1'
+          ? 'bg-[#10151b]/90 py-1 pl-[11px] pr-2 text-[#dce4ec]'
+          : 'bg-[#1e332a]/90 px-3 py-1 text-[#dce4ec]'
 
         return (
           <div
@@ -90,15 +91,20 @@ export function Labels() {
               else nodes.current.delete(anchor.id)
             }}
             data-label-id={anchor.id}
-            className={`absolute left-0 top-0 whitespace-nowrap rounded-md text-[12px] font-semibold leading-4 text-white shadow-md ${base} ${
-              highlighted ? 'ring-2 ring-white/80' : ''
+            className={`absolute left-0 top-0 whitespace-nowrap rounded-md text-[12px] font-semibold leading-4 shadow-md ${base} ${
+              highlighted ? 'ring-2 ring-[#6f97b5]/70' : ''
             }`}
             style={{ opacity: 0 }}
           >
             {accent && (
               <span
                 className="absolute inset-y-0 left-0 w-[3px] rounded-l-md"
-                style={{ backgroundColor: accent }}
+                style={{
+                  backgroundColor: accent,
+                  opacity: highlighted
+                    ? LANDMARK_VISUALS.hoverOutlineOpacity
+                    : 0.45,
+                }}
               />
             )}
             {anchor.name}

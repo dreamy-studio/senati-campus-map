@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { LANDMARK_TYPES } from '../city/palette'
 import { Tooltip } from './Tooltip'
 import { useAppStore } from '../store'
 
@@ -16,4 +17,12 @@ it('shows the name above the type for the hovered landmark', () => {
 it('renders nothing when no landmark is hovered', () => {
   render(<Tooltip />)
   expect(screen.getByTestId('tooltip').textContent).toBe('')
+})
+
+it('shows the type in its dark accent colour', () => {
+  useAppStore.getState().setHovered('hospital')
+  render(<Tooltip />)
+  const type = screen.getByText('Health')
+  expect(type).toHaveStyle({ color: LANDMARK_TYPES.health.color })
+  expect(screen.getByTestId('tooltip').firstChild).toHaveClass('border-[#2a323b]')
 })
