@@ -17,9 +17,10 @@ loading overlay and error overlay follow the same dark palette.
 
 The city reads as built-up fabric rather than isolated monuments: every block without a landmark,
 the park or the field holds five low-rise buildings and a pocket green, so the grid never shows
-empty grey ground. Generic buildings stay below 14 m and use flat roofs, keeping the 13 landmarks
-legible above them. The coast is static: a promenade, a sloping beach and one flat ocean plane with
-a thin shoreline strip. Nothing in the scene moves except the camera.
+empty grey ground. Generic buildings use flat roofs and restrained tones, while the always-on
+outlines, labels and hover highlights keep the 13 landmarks legible. The coast is static: a
+promenade, a sloping beach and one flat ocean plane with a thin shoreline strip. Nothing in the
+scene moves except the camera.
 
 ## Landmarks
 

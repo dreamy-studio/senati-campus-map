@@ -295,28 +295,32 @@ At 1280×800, 1440×900 and 1920×1080:
 - **Town name:** Carabayork. Title chip is small, top-left, and non-interactive.
 - **The old fixed category palette is retired.** The town palette above replaces it; landmark
   types are a small closed table used only for accents and tooltip text, not a legend.
-- **Residential filler is seeded**, not random: `mulberry32(seed)` with seed `20261128`.
-- **Traffic is deterministic and clock-driven**, not simulated: fixed loops, speeds and phases;
-  `carPose` is pure. The station buses never move.
+- **Residential filler is seeded**, not random: `mulberry32(seed)` with seed `20261128`. Empty-block
+  fabric uses the same seed through the shared `random.ts` helper.
+- **There is no traffic.** Cars, lane loops, `carPose` and the station buses were removed by the
+  dense static-map refresh. The scene is static apart from camera interaction.
 - **Labels never leave the DOM.** Collisions are resolved by nudging, then opacity only, so
   every landmark name stays readable to assistive tech at any zoom.
 - **The land continues on all four sides**: seeded bands north, east and west, grass out to
   `±1000 m`, with the east band stopping at the coastal road. No bare plane when orbiting.
 - **The shoreline is a ramp**, not a step: promenade `y = 0`, beach down to `y = -0.8`, ocean at
-  `y = -0.9`, foam band `z 240…250`.
+  `y = -0.9`, and a flat `1.2 m` shoreline strip. There is no foam animation or water shader.
 - **Park is a ground landmark**: `height = 0`, block-level outline, label at `y = 6`, hover
   through an invisible footprint plane. The football field is scenery with no outline or label.
 - **The tooltip and label layers share the store's `hoveredId`.** No new event bus.
 - **Old docs are deleted from the working tree**, not archived in place; git history keeps them.
 - **`package.json` name** becomes `carabayork`; the repository folder may keep its current name.
 
-## What is left to the builder
+## Original builder tasks (all completed)
 
-- Exact massing of each landmark (setbacks, rooftop units, awnings, canopy), prop density and
-  placement jitter, water/foam shader details, and the final light/shadow tuning.
-- The precise pan/rotation sign conventions: implement the documented magnitudes, then verify
-  the direction by hand against today's feel and adjust signs in one place (`camera.ts`).
-- Choosing how many residential houses and cars fit the performance budget.
+The list below is kept as the historical task record. Items that conflict with a later approved
+design were completed differently: see the dark-map and dense-fabric designs linked above.
+
+- Exact massing of each landmark, prop density and placement jitter, and the final light/shadow
+  tuning were implemented. Water/foam shader work was superseded by the flat, static ocean.
+- The precise pan/rotation sign conventions are implemented in `camera.ts` and verified by unit
+  tests; direction remains a manual browser check.
+- House and fabric counts are fixed by seed; there are no cars to budget for.
 - Rewriting `AGENTS.md`, `README.md`, `index.html` metadata and `theme.ts` for the new product.
 - Removing old dependencies (`maplibre-gl`, `@maplibre/maplibre-gl-style-spec`, `osmtogeojson`,
   `@mapbox/polylabel`) and adding `three`, `@react-three/fiber`, `@types/three`.
