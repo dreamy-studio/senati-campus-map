@@ -1,11 +1,28 @@
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import { useAppStore } from '../store'
 import { CameraRig } from './CameraRig'
 import { City } from './City'
+import { labelAnchors, labelBridge } from './labelBridge'
 import { Landmarks } from './Landmarks'
 import { Lights } from './Lights'
 import { webglAvailable } from './webgl'
+
+/** Publishes the live camera and canvas size to the DOM label layer. */
+function SceneBridge() {
+  const camera = useThree((state) => state.camera)
+  const width = useThree((state) => state.size.width)
+  const height = useThree((state) => state.size.height)
+
+  useFrame(() => {
+    labelBridge.anchors = labelAnchors
+    labelBridge.camera = camera
+    labelBridge.width = width
+    labelBridge.height = height
+  })
+
+  return null
+}
 
 export function CityCanvas() {
   const available = useMemo(() => webglAvailable(), [])
@@ -27,6 +44,7 @@ export function CityCanvas() {
     >
       <Lights />
       <CameraRig />
+      <SceneBridge />
       <City />
       <Landmarks />
     </Canvas>

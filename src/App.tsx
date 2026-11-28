@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { CityCanvas } from './scene/CityCanvas'
+import { Labels } from './scene/Labels'
 import { useAppStore } from './store'
 import { ErrorOverlay } from './ui/ErrorOverlay'
 import { LoadingOverlay } from './ui/LoadingOverlay'
 import { TitleChip } from './ui/TitleChip'
+import { Tooltip } from './ui/Tooltip'
 
 export default function App() {
   const [retryKey, setRetryKey] = useState(0)
@@ -21,6 +23,8 @@ export default function App() {
           <CityCanvas key={retryKey} />
         </div>
       </main>
+      <Labels />
+      <Tooltip />
       <LoadingOverlay />
       <ErrorOverlay
         onRetry={() => {
