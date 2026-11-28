@@ -6,12 +6,13 @@ Project guidance for AI agents and contributors. Read this before touching code.
 
 **Carabayork** is a one-screen 3D landing page for a fictional coastal town. A hand-authored,
 deterministic city is rendered with React Three Fiber: a 5 × 4 street grid with 13 named
-landmarks, a central park, a football field, seeded residential bands, a promenade, a beach and
-an animated ocean. Landmarks carry always-on outlines and DOM labels; hovering brightens one
-outline, adds a ground ring and shows a top-centre name/type tooltip.
+landmarks, a central park, a football field, seeded residential bands, deterministic fabric in the
+six empty blocks, a promenade, a beach and a flat ocean. Landmarks carry always-on outlines and DOM
+labels; hovering brightens one outline, adds a ground ring and shows a top-centre name/type tooltip.
 
 **Current state:** the rewrite is complete — all 13 landmarks, DOM labels, hover, houses, props,
-traffic, coast and water are implemented and unit tested.
+fabric, coast and water are implemented and unit tested. The scene is static apart from camera
+interaction: there is no traffic, no beach play equipment and no water animation.
 
 ## Read first
 
@@ -49,8 +50,8 @@ There is no `pnpm data` command: there is no data source to refresh.
 - **Static hosting only.** No API keys, environment variables or server functions.
 - **No external assets.** No downloaded 3D models, image textures, fonts beyond the bundled Inter
   package, tiles or runtime network calls. Every mesh and texture is authored in code.
-- **Deterministic layout.** `buildCity()` and the props table are fixed; residential houses use
-  `mulberry32` with seed `20261128`; cars are a pure function of elapsed time, speed and phase.
+- **Deterministic layout.** `buildCity()` and the props table are fixed; residential houses and
+  block fabric use `mulberry32` with seed `20261128`.
 - **Closed landmark type table.** `LandmarkType` in `src/city/types.ts` has exactly nine values:
   education, health, safety, shopping, food, leisure, transport, sport and park. Labels and accent
   colours live in `src/city/palette.ts`. Do not invent ad-hoc types or categories.
@@ -92,16 +93,18 @@ There is no `pnpm data` command: there is no data source to refresh.
 | `src/city/palette.ts` | Palette, landmark type labels and accent colours. Single source of truth for colour. |
 | `src/city/layout.ts` | Pure grid, roads, 13 landmark specs and coast/district data; `buildCity()`. |
 | `src/city/residential.ts` | Seeded `mulberry32` house generator for the three residential bands. |
-| `src/city/props.ts` | Deterministic palms, jacarandas, street trees, lamps, benches and beach props. |
-| `src/city/traffic.ts` | Lane loops, car speeds/phases and the pure `carPose(t)`. |
+| `src/city/fabric.ts` | Deterministic infill buildings and pocket greens for the six empty blocks; `buildFabric()`. |
+| `src/city/random.ts` | Shared `mulberry32(seed)` PRNG used by houses and fabric. |
+| `src/city/props.ts` | Deterministic palms, jacarandas, street trees, lamps and benches. |
 | `src/city/coast.ts` | Pure `shoreY(z)` ramp: promenade `y = 0`, beach down to `-0.8`, seabed `-0.9`. |
 | `src/scene/CityCanvas.tsx` | WebGL probe, `<Canvas>` (DPR `[1, 2]`, fov 45), scene tree and status. |
-| `src/scene/City.tsx` | Ground plane, instanced roads, markings and sidewalks; park, fountain, field and goals. |
+| `src/scene/City.tsx` | Ground plane, instanced roads, markings, sidewalks and pocket greens; park, fountain, field and goals. |
+| `src/scene/Fabric.tsx` | Instanced fabric building bodies, flat roofs and rooftop units. |
 | `src/scene/Landmarks.tsx` | Masses, signage, `EdgesGeometry` outlines, raycast hover and ground ring. |
 | `src/scene/landmarkVisuals.ts` | Palette-independent outline, sign and ring opacity constants. |
 | `src/scene/Residential.tsx` | Instanced house bodies and hip roofs. |
-| `src/scene/Props.tsx` | Instanced palms/trees/props/umbrellas, clock-driven cars and static buses. |
-| `src/scene/Coast.tsx` | Promenade and railing, sloped sand plane and one animated ocean shader. |
+| `src/scene/Props.tsx` | Instanced palms, trees, lamps and benches. |
+| `src/scene/Coast.tsx` | Promenade and railing, sloped sand plane and a flat ocean with a shoreline strip. |
 | `src/scene/Lights.tsx` | Hemisphere light, neutral shadow-casting sun (2048 map), fog. |
 | `src/scene/lighting.ts` | Palette-derived neutral light and fog constants. |
 | `src/scene/Labels.tsx` | DOM label layer; per-frame projection, declutter and opacity writes. |
@@ -111,7 +114,6 @@ There is no `pnpm data` command: there is no data source to refresh.
 | `src/scene/camera.ts` | Pure orbit math: `cameraPosition`, `rotate`, `pan`, `zoom`, clamps. |
 | `src/scene/projection.ts` | Pure world → screen projection with a behind-camera visibility test. |
 | `src/scene/pick.ts` | Pure nearest-landmark id from raycast intersections. |
-| `src/scene/useReducedMotion.ts` | `prefers-reduced-motion` subscription. |
 | `src/scene/webgl.ts` | WebGL availability probe used before mounting `<Canvas>`. |
 | `src/scene/textures.ts` | Procedural facade `CanvasTexture`, cloned per repeat. |
 | `src/ui/TitleChip.tsx` | Non-interactive "Carabayork" chip, top-left. |
@@ -128,8 +130,8 @@ jsdom. Scene composition and interaction glue live in `.tsx` files.
 
 ## Gotchas
 
-- **WebGL cannot run in jsdom.** Test the maths, reducers and components: layout, houses, props,
-  traffic, coast ramp, camera, projection, declutter, pick and store. Verify rendering, camera feel
+- **WebGL cannot run in jsdom.** Test the maths, reducers and components: layout, houses, fabric,
+  props, coast ramp, camera, projection, declutter, pick and store. Verify rendering, camera feel
   and hover by hand in a real browser.
 - **Labels are DOM nodes**, not 3D text. `SceneBridge` publishes the live camera and canvas size
   through `labelBridge`; `Labels.tsx` projects anchors in a `requestAnimationFrame` loop and mutates
@@ -140,9 +142,12 @@ jsdom. Scene composition and interaction glue live in `.tsx` files.
   selects the nearest tagged hit.
 - **DPR is capped at 2** (`dpr={[1, 2]}`). Props are instanced; there is no post-processing and no
   `drei`. Keep per-frame work in `useFrame` with mutated matrices/uniforms, not React state.
-- **Reduced motion freezes cars and water.** `usePrefersReducedMotion` makes traffic write pose at
-  `t = 0` once and stops the ocean's `uTime` accumulation; CSS also suppresses transitions under
-  `prefers-reduced-motion`.
+- **The scene is static.** There is no traffic, no beach play equipment and no water animation;
+  cars and buses were removed deliberately. `Props` and `Fabric` write instance matrices once in
+  `useLayoutEffect`. Only `CameraRig` and `Labels` do per-frame work.
+- **Fabric fills only empty blocks.** `buildFabric()` skips any block with a landmark plus the park
+  and field blocks, then places a `3 × 2` lot grid with one pocket green. Never place fabric over a
+  landmark footprint.
 - **No WebGL means no canvas.** `webglAvailable()` gates `<Canvas>`; failure shows the error overlay,
   whose Retry resets status and remounts the canvas via a key in `App.tsx`.
 - **The facade texture is generated in code** in `src/scene/textures.ts`; there are no image files.

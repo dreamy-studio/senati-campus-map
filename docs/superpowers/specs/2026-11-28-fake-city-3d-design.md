@@ -7,8 +7,9 @@
 
 Replace the real SENATI campus map with a fictional coastal town rendered in Three.js, composed
 after `city.jpeg`: a grid of streets with named landmark buildings, a central park with a fountain,
-a palm-lined promenade, a beach, and the ocean. There is no data source. Every building, tree,
-car and label is authored in this repo.
+a palm-lined promenade, a beach, and a flat ocean. The six blocks with no landmark are filled with
+deterministic building fabric and pocket greens. There is no data source. Every building, tree and
+label is authored in this repo.
 
 The visitor keeps the movement they have today — drag to pan, scroll to zoom, right-drag or
 Ctrl-drag to rotate and tilt, with the inverted 0.4°/px rotation — and every landmark carries an
@@ -41,7 +42,7 @@ The town is called **Carabayork**; the name appears in a small title chip. Renam
 - No mobile or touch layout. No coarse-pointer branches.
 - No real map data, no Overpass, no basemap, no tiles, no georeferencing.
 - No pedestrian simulation, traffic AI, collisions, physics, day/night cycle, weather, audio or
-  minimap.
+  minimap. The scene is static apart from camera interaction.
 - No click interaction, no selection state, no dialog, no search, no user text input.
 - No external 3D assets (`.glb`, `.gltf`) or image textures.
 - No post-processing stack (bloom, SSAO, outline pass). Outlines are geometry-based.
@@ -95,7 +96,11 @@ The town is called **Carabayork**; the name appears in a small title chip. Renam
   Mall 15 m, Cinema 11 m, Sports Center 10 m, Bus Station 7 m, Restaurant 8 m, Bakery 6 m.
 - Central Park fills its block: lawn, cross paths, circular fountain (6 m basin), benches,
   jacarandas and palms. The football field fills its block: turf, white markings, two goals.
-- Bus Station includes a canopy and two parked buses facing the coastal road.
+- Bus Station keeps its canopy; the two parked buses were removed with the rest of the traffic.
+- Each of the six blocks without a landmark, the park or the field holds five low-rise buildings and
+  one pocket green on a seeded `3 × 2` lot grid. This is described by
+  `docs/superpowers/specs/2026-11-28-dense-map-fabric-design.md`, which supersedes the earlier
+  sparse-block layout recorded here.
 - Residential Area is a non-interactive district label over the low houses north and east of the
   grid, styled as a dark green sign with white text, as in the image.
 - A landmark has `height > 0` and a building mass, or `height = 0` and a ground footprint
@@ -109,10 +114,10 @@ The town is called **Carabayork**; the name appears in a small title chip. Renam
 - Ground is `y = 0` everywhere inland. The promenade `z 185…205` stays at `y = 0`.
 - The beach `z 205…245` slopes linearly from `y = 0` at the promenade edge to `y = -0.8` at the
   waterline, so the shoreline is a smooth ramp, never a step.
-- Ocean is a plane at `y = -0.9`, `x ∈ [-800, 800]`, `z ∈ [245, 1600]`, with a shallow/deep
-  gradient and an animated foam band between `z 240…250`. The shore ramp hides the plane's north
-  edge; fog and the plane's extent hide the rest.
-- Beach props: umbrellas, towels and a few beach balls between `z 215…238`, all instanced.
+- Ocean is a single flat plane at `y = -0.9`, `x ∈ [-800, 800]`, `z ∈ [245, 1600]`, in the deep-water
+  tone with a thin shoreline strip at the waterline. There is no wave or foam animation. The shore
+  ramp hides the plane's north edge; fog and the plane's extent hide the rest.
+- No beach play props (umbrellas, towels or balls) remain.
 
 ### Beyond the grid
 
@@ -126,15 +131,11 @@ The town is called **Carabayork**; the name appears in a small title chip. Renam
   stops at the coastal road (`z = 167`) and never reaches the beach. No houses are placed north
   of `z = -320` or beyond `|x| = 380`.
 
-### Traffic
+### Traffic — removed
 
-- Deterministic, clock-driven, no interaction between vehicles: no traffic AI.
-- Four two-lane loops: two east–west streets (`z = 0` central avenue and `z = 176` coastal road)
-  and two north–south streets (`x = 0` and `x = -162`). Cars keep to the right-hand lane.
-- 14 cars, fixed speeds `6…10 m/s` and phase offsets, distributed across the loops; positions are
-  a pure function of elapsed time, loop length, speed and phase (`carPose`), so a reload always
-  reproduces the same traffic.
-- The two buses at the Bus Station are static; no bus moves.
+There is no longer any traffic. Cars, lane loops, `carPose`, the parked buses and all vehicle
+geometry were removed from the data model and the scene. The town is static apart from camera
+interaction.
 
 ## Visual language
 
@@ -146,8 +147,9 @@ That approved design supersedes the bright palette recorded here earlier.
   are desaturated, and hover is the only strong colour moment.
 - **Sky and light:** a dark CSS gradient sits behind the transparent canvas and fog matches the
   horizon. A neutral directional light and reduced hemisphere light cast soft map shadows.
-- **Buildings and ground:** neutral wall, glass and roof tones; houses use `residentialRoof`. No
-  geometry changes were made by the visual refresh.
+- **Buildings and ground:** neutral wall, glass and roof tones; houses use `residentialRoof`.
+  Fabric buildings use wall and flat-roof tones and stay below the landmarks. No geometry changes
+  were made by the earlier visual refresh.
 - **Labels and UI:** dark label chips carry muted type bars; always-on outlines stay quiet.
   Tooltip, title chip, loading overlay and error overlay use the dark UI tokens in `src/theme.ts`.
 
@@ -187,13 +189,16 @@ That approved design supersedes the bright palette recorded here earlier.
 | `src/city/palette.ts` | Palette, type accents, type labels. |
 | `src/city/layout.ts` | Pure grid, block, landmark and prop layout; `buildCity(): CityModel`. |
 | `src/city/residential.ts` | Seeded low-rise filler generator. |
-| `src/city/traffic.ts` | Lane loops, car speeds/phases, pure `carPose(t)`. |
+| `src/city/fabric.ts` | Seeded fabric buildings and pocket greens for the empty blocks. |
+| `src/city/random.ts` | Shared `mulberry32(seed)` PRNG used by houses and fabric. |
+| `src/city/props.ts` | Deterministic palms, trees, lamps and benches. |
 | `src/scene/CityCanvas.tsx` | WebGL check, `<Canvas>`, lights, fog, ready/error status. |
-| `src/scene/City.tsx` | Ground, roads, markings, blocks, park, field. |
+| `src/scene/City.tsx` | Ground, roads, markings, blocks, pocket greens, park, field. |
+| `src/scene/Fabric.tsx` | Instanced fabric bodies, roofs and rooftop units. |
 | `src/scene/Landmarks.tsx` | Landmark masses, signage, always-on outlines, hover raycast. |
 | `src/scene/Residential.tsx` | Instanced houses and roofs. |
-| `src/scene/Coast.tsx` | Promenade, beach, umbrellas, water plane, foam. |
-| `src/scene/Props.tsx` | Instanced palms, trees, cars, lamps, benches, buses. |
+| `src/scene/Coast.tsx` | Promenade, beach and a flat static ocean with a shoreline strip. |
+| `src/scene/Props.tsx` | Instanced palms, trees, lamps and benches. |
 | `src/scene/Labels.tsx` | DOM label layer, per-frame projection. |
 | `src/scene/labelLayout.ts` | Pure priority + collision decluttering for labels. |
 | `src/scene/CameraRig.tsx` | Pointer/wheel handlers, damping, camera writes. |
@@ -213,14 +218,15 @@ rewritten for the new project.
 
 ## Performance
 
-- Instanced meshes for palms, street trees, jacarandas, houses, roofs, cars, umbrellas, towels,
-  lamps and benches.
+- Instanced meshes for palms, street trees, jacarandas, houses, roofs, fabric buildings, pocket
+  trees, lamps and benches.
 - Merged geometries for road surfaces, sidewalks, markings and crossings.
-- One shared facade texture and one water shader; no per-frame material creation.
-- Shadows only from landmarks, trees, houses and cars onto the ground; shadow map 2048.
+- One shared facade texture and three static instanced fabric meshes; no water shader and no
+  per-frame material creation.
+- Shadows only from landmarks, trees, houses and fabric onto the ground; shadow map 2048.
 - DPR capped at 2; target 60 fps at 1440×900 on integrated graphics.
-- No React state writes per frame: hover writes only on change; label transforms and car matrices
-  are mutated directly in the render loop.
+- No React state writes per frame: hover writes only on change; label transforms are mutated
+  directly in the render loop. Prop and fabric instance matrices are written once.
 
 ## Tests
 
@@ -232,8 +238,9 @@ Pure logic runs in jsdom; WebGL rendering is verified by hand.
   (Central Park) has `height = 0` and an outline descriptor, and all 13 have one.
 - `residential.test.ts`: same seed → identical houses; all houses inside their bands; no
   overlaps; counts within expected range.
-- `traffic.test.ts`: `carPose` is deterministic, wraps at loop length, keeps to the right lane,
-  and every car's speed is inside `6…10 m/s`; the two buses are static.
+- `fabric.test.ts`: same seed → identical fabric; each empty block holds five buildings and one
+  green; every building and green stays inside its block; no building overlaps a landmark or
+  another building.
 - `labelLayout.test.ts`: declutter keeps priority, removes overlaps, nudges at most twice, fades
   instead of dropping, and returns every label (paint may be hidden, the node is retained).
 - `camera.test.ts`: rotation delta sign and 0.4°/px magnitude; polar and distance clamps; pan
@@ -260,7 +267,8 @@ At 1280×800, 1440×900 and 1920×1080:
    behind the camera; hover brightens one outline, shows the ring and the tooltip.
 4. Labels do not overlap badly at the initial angle or at maximum zoom-out; no label is clipped
    by the viewport.
-5. Cars move, water animates, shadows land on the ground; 60 fps and no console errors.
+5. Pocket greens and trees read clearly, the flat coast has distinct tones, shadows land; nothing
+   moves except the camera; no console errors.
 6. Resizing keeps the aspect ratio correct and the town framed; the page never scrolls.
 
 ## Approaches considered
