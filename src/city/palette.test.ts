@@ -39,4 +39,5 @@ it('maps exactly nine landmark types to the dark accents', () => {
   expect(LANDMARK_TYPES.transport.color).toBe('#6eaaa7')
   expect(LANDMARK_TYPES.sport.color).toBe('#91a86f')
   expect(LANDMARK_TYPES.park.color).toBe('#6f9a7a')
+  expect(PALETTE.community).toBe('#6f97b5')
 })

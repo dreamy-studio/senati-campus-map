@@ -3,6 +3,7 @@ vi.mock('./scene/CityCanvas', () => ({ CityCanvas: () => null }))
 import { render, screen } from '@testing-library/react'
 import App from './App'
 import { useAppStore } from './store'
+import { THEME } from './theme'
 
 beforeEach(() => {
   useAppStore.setState({ sceneStatus: 'loading', sceneError: null, hoveredId: null })
@@ -33,4 +34,13 @@ it('shows the error overlay with Retry when the scene fails', () => {
   render(<App />)
   expect(screen.getByTestId('error-overlay')).toHaveTextContent('No WebGL')
   expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument()
+})
+
+it('uses readable text on the Retry button', () => {
+  useAppStore.setState({ sceneStatus: 'error', sceneError: 'No WebGL' })
+  render(<App />)
+  expect(screen.getByRole('button', { name: /retry/i })).toHaveStyle({
+    color: THEME.bg,
+    backgroundColor: THEME.accent,
+  })
 })

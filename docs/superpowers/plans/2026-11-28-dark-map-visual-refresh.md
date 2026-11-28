@@ -1,9 +1,12 @@
 # Dark GIS 3D Visual Refresh Implementation Plan
 
 **Verification (2026-11-28):** `pnpm typecheck && pnpm test && pnpm build` passed: TypeScript clean,
-53 tests across 20 files passed, and the production build succeeded. Non-blocking warnings: the
-Three.js CJS require deprecation during tests and Vite's >500 kB chunk-size notice. Manual WebGL
-checks remain pending because no real WebGL browser was available: dark-map composition at
+54 tests across 20 files passed, and the production build succeeded. Non-blocking warnings: the
+Three.js CJS require deprecation during tests and Vite's >500 kB chunk-size notice. A fresh review
+found four small gaps, all resolved: the `1.6 m` sign height was restored, the Retry button now uses
+dark text on the accent for AA contrast, the hemisphere-ground spec now matches `PALETTE.asphalt`,
+and the palette test now pins `community`. Manual WebGL checks remain pending because no real WebGL
+browser was available: dark-map composition at
 1280 × 800, 1440 × 900 and 1920 × 1080; legible masses, roads, park and water; quiet idle
 outlines/labels with exactly one landmark brightening on hover; dark title/loading/error chrome;
 and unchanged camera limits, reduced motion, resize and Retry behaviour.

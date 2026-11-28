@@ -16,6 +16,7 @@ export function ErrorOverlay({ onRetry }: ErrorOverlayProps) {
   const retry = onRetry ?? (() => setSceneStatus('loading'))
   const buttonStyle = {
     backgroundColor: THEME.accent,
+    color: THEME.bg,
     '--tw-ring-color': THEME.accent,
     '--tw-ring-offset-color': THEME.bg,
   } as CSSProperties
@@ -53,7 +54,7 @@ export function ErrorOverlay({ onRetry }: ErrorOverlayProps) {
           type="button"
           onClick={retry}
           style={buttonStyle}
-          className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-xs font-semibold tracking-wide text-white shadow-md transition-[filter] hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-offset-2"
+          className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-xs font-semibold tracking-wide shadow-md transition-[filter] hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-offset-2"
         >
           Retry
         </button>

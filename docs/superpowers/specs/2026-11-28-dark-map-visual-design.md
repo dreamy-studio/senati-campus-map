@@ -128,7 +128,7 @@ hover emphasis:
 - Keep the canvas transparent; no skybox geometry.
 - Set fog to `#0a0e12` with the existing near/far distances.
 - Use a neutral directional light (`#e8eef5`) at lower intensity than today and a hemisphere light
-  pairing `#0a0e12` sky with `#1b2127` ground. Keep shadows, but let them read as soft map shadows
+  pairing `#0a0e12` sky with `#1b2027` ground (`PALETTE.asphalt`). Keep shadows, but let them read as soft map shadows
   rather than warm sunlight.
 
 ### Landmarks, roads and ground
