@@ -84,7 +84,7 @@ export function Residential() {
         receiveShadow
         dispose={null}
       >
-        <meshStandardMaterial color={PALETTE.terracotta} />
+        <meshStandardMaterial color={PALETTE.residentialRoof} />
       </instancedMesh>
     </>
   )

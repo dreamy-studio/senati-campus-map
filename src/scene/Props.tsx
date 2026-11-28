@@ -318,7 +318,7 @@ export function Props() {
       <StaticInstances
         count={palms.length}
         geometry={PALM_TRUNK}
-        color={PALETTE.terracotta}
+        color={PALETTE.residentialRoof}
         place={placePalmTrunk}
         castShadow
       />
@@ -332,7 +332,7 @@ export function Props() {
       <StaticInstances
         count={streetTrees.length}
         geometry={TREE_TRUNK}
-        color={PALETTE.terracotta}
+        color={PALETTE.residentialRoof}
         place={placeTreeTrunk}
         castShadow
       />
@@ -346,7 +346,7 @@ export function Props() {
       <StaticInstances
         count={jacarandas.length}
         geometry={JACARANDA_TRUNK}
-        color={PALETTE.terracotta}
+        color={PALETTE.residentialRoof}
         place={placeJacarandaTrunk}
         castShadow
       />
