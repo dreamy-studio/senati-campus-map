@@ -1,8 +1,14 @@
+import { useState } from 'react'
+import { CityCanvas } from './scene/CityCanvas'
+import { useAppStore } from './store'
 import { ErrorOverlay } from './ui/ErrorOverlay'
 import { LoadingOverlay } from './ui/LoadingOverlay'
 import { TitleChip } from './ui/TitleChip'
 
 export default function App() {
+  const [retryKey, setRetryKey] = useState(0)
+  const setSceneStatus = useAppStore((state) => state.setSceneStatus)
+
   return (
     <div
       data-testid="app-shell"
@@ -10,9 +16,18 @@ export default function App() {
     >
       <h1 className="sr-only">Carabayork — a fictional coastal town</h1>
       <TitleChip />
-      <main data-testid="scene-slot" />
+      <main data-testid="scene-slot" className="absolute inset-0">
+        <div className="h-full w-full" role="img" aria-label="Carabayork 3D city">
+          <CityCanvas key={retryKey} />
+        </div>
+      </main>
       <LoadingOverlay />
-      <ErrorOverlay />
+      <ErrorOverlay
+        onRetry={() => {
+          setSceneStatus('loading')
+          setRetryKey((key) => key + 1)
+        }}
+      />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 // src/App.test.tsx
+vi.mock('./scene/CityCanvas', () => ({ CityCanvas: () => null }))
 import { render, screen } from '@testing-library/react'
 import App from './App'
 import { useAppStore } from './store'
