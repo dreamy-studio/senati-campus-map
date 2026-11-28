@@ -1,12 +1,19 @@
 import { PALETTE } from '../city/palette'
+import { SCENE_LIGHTING } from './lighting'
 
 export function Lights() {
   return (
     <>
-      <hemisphereLight args={[PALETTE.horizon, PALETTE.sand, 0.6]} />
+      <hemisphereLight
+        args={[
+          SCENE_LIGHTING.hemisphereSky,
+          SCENE_LIGHTING.hemisphereGround,
+          SCENE_LIGHTING.hemisphereIntensity,
+        ]}
+      />
       <directionalLight
-        color={PALETTE.sun}
-        intensity={1.6}
+        color={SCENE_LIGHTING.sunColor}
+        intensity={SCENE_LIGHTING.sunIntensity}
         position={[220, 380, 160]}
         castShadow
         shadow-mapSize-width={2048}
@@ -18,7 +25,7 @@ export function Lights() {
         shadow-camera-near={1}
         shadow-camera-far={1200}
       />
-      <fog attach="fog" args={[PALETTE.fog, 700, 1800]} />
+      <fog attach="fog" args={[PALETTE.fog, SCENE_LIGHTING.fogNear, SCENE_LIGHTING.fogFar]} />
     </>
   )
 }
