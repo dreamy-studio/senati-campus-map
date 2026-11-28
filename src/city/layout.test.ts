@@ -79,8 +79,6 @@ it('lays out the park, field, coast and district label', () => {
     beachY: -0.8,
     oceanY: -0.9,
     waterlineZ: 245,
-    foamMinZ: 240,
-    foamMaxZ: 250,
   })
   expect(city.district).toEqual({ text: 'Residential Area', anchor: [300, 18, -215] })
 })

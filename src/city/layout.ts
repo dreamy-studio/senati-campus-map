@@ -117,8 +117,6 @@ export function buildCity(): CityModel {
       beachY: -0.8,
       oceanY: -0.9,
       waterlineZ: 245,
-      foamMinZ: 240,
-      foamMaxZ: 250,
     },
     district: { text: 'Residential Area', anchor: [300, 18, -215] },
   }

@@ -54,8 +54,6 @@ export interface Coast {
   beachY: number
   oceanY: number
   waterlineZ: number
-  foamMinZ: number
-  foamMaxZ: number
 }
 
 export interface CityModel {

@@ -1,11 +1,9 @@
-import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
-import { BufferAttribute, Color, Object3D, PlaneGeometry, UniformsLib, UniformsUtils } from 'three'
-import type { BufferGeometry, InstancedMesh, ShaderMaterial } from 'three'
+import { BufferAttribute, Object3D, PlaneGeometry } from 'three'
+import type { BufferGeometry, InstancedMesh } from 'three'
 import { shoreY } from '../city/coast'
 import { buildCity } from '../city/layout'
 import { PALETTE } from '../city/palette'
-import { usePrefersReducedMotion } from './useReducedMotion'
 
 const city = buildCity()
 const PROMENADE = city.promenade
@@ -21,6 +19,7 @@ const RAIL_DEPTH = 0.16
 const RAIL_LEVELS = [0.4, 0.95] as const
 const POST_SPACING = 6
 const POST_SIZE = 0.14
+const SHORELINE_DEPTH = 1.2
 const POST_POSITIONS = Array.from(
   { length: Math.round(PROMENADE.width / POST_SPACING) + 1 },
   (_, index) => PROMENADE.x - PROMENADE.width / 2 + index * POST_SPACING,
@@ -42,82 +41,8 @@ function buildBeachGeometry(): BufferGeometry {
 
 const BEACH_GEOMETRY = buildBeachGeometry()
 
-const OCEAN_GEOMETRY = new PlaneGeometry(OCEAN.width, OCEAN.depth, 96, 96)
+const OCEAN_GEOMETRY = new PlaneGeometry(OCEAN.width, OCEAN.depth)
 OCEAN_GEOMETRY.rotateX(-Math.PI / 2)
-
-const OCEAN_UNIFORMS = UniformsUtils.merge([
-  UniformsLib.fog,
-  {
-    uTime: { value: 0 },
-    uShallow: { value: new Color(PALETTE.waterShallow) },
-    uDeep: { value: new Color(PALETTE.waterDeep) },
-    uFoam: { value: new Color(PALETTE.foam) },
-    uShoreZ: { value: COAST.waterlineZ },
-    uFoamMinZ: { value: COAST.foamMinZ },
-    uFoamMaxZ: { value: COAST.foamMaxZ },
-  },
-])
-
-const OCEAN_VERTEX_SHADER = /* glsl */ `
-  uniform float uTime;
-  varying vec3 vWorldPosition;
-  #include <fog_pars_vertex>
-
-  void main() {
-    vec3 displaced = position;
-    displaced.y += 0.12 * sin(position.x * 0.08 + uTime) * cos(position.z * 0.06 + uTime);
-    vec4 worldPosition = modelMatrix * vec4(displaced, 1.0);
-    vWorldPosition = worldPosition.xyz;
-    vec4 mvPosition = modelViewMatrix * vec4(displaced, 1.0);
-    gl_Position = projectionMatrix * mvPosition;
-    #include <fog_vertex>
-  }
-`
-
-const OCEAN_FRAGMENT_SHADER = /* glsl */ `
-  uniform float uTime;
-  uniform vec3 uShallow;
-  uniform vec3 uDeep;
-  uniform vec3 uFoam;
-  uniform float uShoreZ;
-  uniform float uFoamMinZ;
-  uniform float uFoamMaxZ;
-  varying vec3 vWorldPosition;
-  #include <fog_pars_fragment>
-
-  float hash(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453123);
-  }
-
-  float softNoise(vec2 point) {
-    vec2 cell = floor(point);
-    vec2 f = fract(point);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(
-      mix(hash(cell), hash(cell + vec2(1.0, 0.0)), f.x),
-      mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), f.x),
-      f.y
-    );
-  }
-
-  void main() {
-    float distanceFromShore = clamp((vWorldPosition.z - uShoreZ) / 480.0, 0.0, 1.0);
-    vec3 water = mix(uShallow, uDeep, sqrt(distanceFromShore));
-
-    // World-space foam: the ocean mesh is centred at z = 922.5, so its local z is not shore z.
-    float edgeNoise = softNoise(vec2(vWorldPosition.x * 0.06, uTime * 0.35));
-    float wobble = (edgeNoise - 0.5) * 4.0;
-    float bandStart = uFoamMinZ + wobble;
-    float bandEnd = uFoamMaxZ + wobble;
-    float foam = smoothstep(bandStart, bandStart + 2.0, vWorldPosition.z)
-      * (1.0 - smoothstep(bandEnd - 2.0, bandEnd, vWorldPosition.z));
-
-    gl_FragColor = vec4(mix(water, uFoam, foam), 1.0);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-    #include <fog_fragment>
-  }
-`
 
 function Railing() {
   const postsRef = useRef<InstancedMesh>(null)
@@ -155,30 +80,24 @@ function Railing() {
 }
 
 function Ocean() {
-  const reducedMotion = usePrefersReducedMotion()
-  const materialRef = useRef<ShaderMaterial>(null)
-
-  useFrame((_state, delta) => {
-    if (reducedMotion) return
-    const material = materialRef.current
-    if (!material) return
-    material.uniforms.uTime.value += Math.min(delta, 0.1)
-  })
-
   return (
-    <mesh geometry={OCEAN_GEOMETRY} position={[OCEAN.x, COAST.oceanY, OCEAN.z]}>
-      <shaderMaterial
-        ref={materialRef}
-        vertexShader={OCEAN_VERTEX_SHADER}
-        fragmentShader={OCEAN_FRAGMENT_SHADER}
-        uniforms={OCEAN_UNIFORMS}
-        fog
-      />
-    </mesh>
+    <>
+      <mesh geometry={OCEAN_GEOMETRY} position={[OCEAN.x, COAST.oceanY, OCEAN.z]} receiveShadow>
+        <meshStandardMaterial color={PALETTE.waterDeep} />
+      </mesh>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[OCEAN.x, COAST.oceanY + 0.02, COAST.waterlineZ + SHORELINE_DEPTH / 2]}
+        receiveShadow
+      >
+        <planeGeometry args={[OCEAN.width, SHORELINE_DEPTH]} />
+        <meshStandardMaterial color={PALETTE.foam} />
+      </mesh>
+    </>
   )
 }
 
-/** The promenade, sand ramp and animated ocean along the southern edge of town. */
+/** The promenade, railing, sand ramp and flat ocean along the southern edge of town. */
 export function Coast() {
   return (
     <>
