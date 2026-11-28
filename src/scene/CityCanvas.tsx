@@ -24,6 +24,10 @@ function SceneBridge() {
     labelBridge.height = height
   })
 
+  useEffect(() => () => {
+    labelBridge.camera = null
+  }, [])
+
   return null
 }
 
