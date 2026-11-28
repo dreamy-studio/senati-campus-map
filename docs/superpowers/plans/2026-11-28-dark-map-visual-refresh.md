@@ -232,7 +232,7 @@ it('keeps always-on outlines quiet and hover prominent', () => {
   expect(LANDMARK_VISUALS).toEqual({
     idleOutlineOpacity: 0.35,
     hoverOutlineOpacity: 1,
-    signHeight: 0.6,
+    signHeight: 1.6,
     ringOpacity: 0.9,
   })
   expect(LANDMARK_VISUALS.hoverOutlineOpacity).toBeGreaterThan(
@@ -248,7 +248,9 @@ Expected: FAIL because `./landmarkVisuals` does not exist.
 
 - [x] **Step 3: Implement and wire the constants**
 
-Create `src/scene/landmarkVisuals.ts` exporting `LANDMARK_VISUALS` exactly as asserted.
+Create `src/scene/landmarkVisuals.ts` exporting `LANDMARK_VISUALS` exactly as asserted. Keep
+`signHeight` at the original `1.6` m: the approved design forbids geometry/height changes, so the
+visual refresh only changes the sign's colour treatment.
 
 In `src/scene/Landmarks.tsx`:
 - replace `OUTLINE_OPACITY` with `LANDMARK_VISUALS.idleOutlineOpacity` for non-hovered outlines;
