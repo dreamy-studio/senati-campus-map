@@ -4,6 +4,7 @@ import { useAppStore } from '../store'
 import { CameraRig } from './CameraRig'
 import { City } from './City'
 import { Coast } from './Coast'
+import { Fabric } from './Fabric'
 import { labelAnchors, labelBridge } from './labelBridge'
 import { Landmarks } from './Landmarks'
 import { Lights } from './Lights'
@@ -53,6 +54,7 @@ export function CityCanvas() {
       <CameraRig />
       <SceneBridge />
       <City />
+      <Fabric />
       <Landmarks />
       <Residential />
       <Props />

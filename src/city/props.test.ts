@@ -1,3 +1,4 @@
+import { buildFabric } from './fabric'
 import { buildBeachProps, buildStreetProps, buildTrees } from './props'
 
 it('lines the promenade with palms and puts jacarandas in the park', () => {
@@ -12,6 +13,17 @@ it('places lamps and benches along the promenade', () => {
   expect(lamps.length).toBeGreaterThanOrEqual(10)
   expect(benches.length).toBeGreaterThanOrEqual(6)
   expect([...lamps, ...benches].every((p) => p.z >= 185 && p.z <= 205)).toBe(true)
+})
+
+it('plants trees in every pocket green', () => {
+  const trees = buildTrees()
+  for (const green of buildFabric().greens) {
+    expect(trees.some((tree) =>
+      tree.variant === 'street' &&
+      Math.abs(tree.x - green.x) <= green.width / 2 &&
+      Math.abs(tree.z - green.z) <= green.depth / 2,
+    )).toBe(true)
+  }
 })
 
 it('places umbrellas, towels and balls on the beach', () => {

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { InstancedMesh } from 'three'
 import { Object3D } from 'three'
+import { buildFabric } from '../city/fabric'
 import { buildCity } from '../city/layout'
 import { PALETTE } from '../city/palette'
 import type { Road } from '../city/types'
@@ -48,6 +49,11 @@ function InstancedSlabs({ slabs, color, castShadow, receiveShadow = true }: Inst
 }
 
 const city = buildCity()
+
+const FABRIC_GREENS: readonly Slab[] = buildFabric().greens.map((green) => ({
+  position: [green.x, 0.13, green.z],
+  scale: [green.width, 0.02, green.depth],
+}))
 
 const SIDEWALKS: readonly Slab[] = city.blocks.map(({ rect }) => ({
   position: [rect.x, 0.06, rect.z],
@@ -137,6 +143,7 @@ export function City() {
       <InstancedSlabs slabs={SERVICE_LANES} color={PALETTE.asphalt} />
       <InstancedSlabs slabs={MARKINGS} color={PALETTE.roadMarking} />
       <InstancedSlabs slabs={SIDEWALKS} color={PALETTE.sidewalk} />
+      <InstancedSlabs slabs={FABRIC_GREENS} color={PALETTE.parkLawn} />
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[city.park.x, 0.13, city.park.z]} receiveShadow>
         <planeGeometry args={[city.park.width, city.park.depth]} />

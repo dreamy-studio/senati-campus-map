@@ -1,3 +1,4 @@
+import { buildFabric } from './fabric'
 import { blockRect, GRID } from './layout'
 
 export type TreeVariant = 'palm' | 'jacaranda' | 'street'
@@ -85,7 +86,11 @@ export function buildTrees(): Tree[] {
       }
     }
   }
-  return [...promenadePalms, ...roadPalms, ...jacarandas, ...cornerTrees]
+  const pocketTrees = buildFabric().greens.flatMap((green) => [
+    { x: green.x - green.width * 0.22, z: green.z, variant: 'street' as const },
+    { x: green.x + green.width * 0.22, z: green.z, variant: 'street' as const },
+  ])
+  return [...promenadePalms, ...roadPalms, ...jacarandas, ...cornerTrees, ...pocketTrees]
 }
 
 export function buildStreetProps(): StreetProps {
