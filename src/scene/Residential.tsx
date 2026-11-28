@@ -18,9 +18,10 @@ function hipRoof(): BufferGeometry {
   const west: Point = [-0.25, 1, 0]
   const east: Point = [0.25, 1, 0]
 
-  // Wound so every slope faces outward; computeVertexNormals gives flat facets.
+  // Wound counter-clockwise from outside so every slope faces outward;
+  // computeVertexNormals gives flat facets.
   const triangles: Point[] = [
-    nw, west, ne, nw, east, west, // north slope
+    nw, west, ne, nw, west, east, // north slope
     sw, se, west, se, east, west, // south slope
     nw, sw, west, ne, east, se, // hip ends
   ]

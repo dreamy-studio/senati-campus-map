@@ -95,6 +95,7 @@ type Placer = (dummy: Object3D, index: number) => void
 
 const UP = new Vector3(0, 1, 0)
 const DIRECTION = new Vector3()
+const CAR_DUMMY = new Object3D()
 
 const placePalmTrunk: Placer = (dummy, index) => {
   const palm = palms[index]
@@ -229,13 +230,12 @@ function Traffic() {
     (time: number) => {
       const mesh = ref.current
       if (!mesh) return
-      const dummy = new Object3D()
       cars.forEach((car, index) => {
         const pose = carPose(car, lanes, time)
-        dummy.position.set(pose.x, 0, pose.z)
-        dummy.rotation.set(0, -pose.heading, 0)
-        dummy.updateMatrix()
-        mesh.setMatrixAt(index, dummy.matrix)
+        CAR_DUMMY.position.set(pose.x, 0, pose.z)
+        CAR_DUMMY.rotation.set(0, -pose.heading, 0)
+        CAR_DUMMY.updateMatrix()
+        mesh.setMatrixAt(index, CAR_DUMMY.matrix)
       })
       mesh.instanceMatrix.needsUpdate = true
     },
@@ -293,11 +293,11 @@ function Buses() {
             <meshStandardMaterial color={PALETTE.glass} />
           </mesh>
           {[-2.9, 2.9].flatMap((wheelZ) =>
-            [-1.05, 1.05].map((wheelX) => (
+            [-1.45, 1.45].map((wheelX) => (
               <mesh
                 key={`${wheelX}:${wheelZ}`}
                 position={[wheelX, 0.5, wheelZ]}
-                rotation={[Math.PI / 2, 0, 0]}
+                rotation={[0, 0, Math.PI / 2]}
                 castShadow
               >
                 <cylinderGeometry args={[0.5, 0.5, 0.3, 8]} />
