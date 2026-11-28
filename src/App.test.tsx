@@ -1,24 +1,35 @@
+// src/App.test.tsx
 import { render, screen } from '@testing-library/react'
 import App from './App'
+import { useAppStore } from './store'
+
+beforeEach(() => {
+  useAppStore.setState({ sceneStatus: 'loading', sceneError: null, hoveredId: null })
+})
 
 it('renders a full-viewport, non-scrolling shell', () => {
   render(<App />)
   expect(screen.getByTestId('app-shell')).toHaveClass('h-dvh', 'overflow-hidden')
-  expect(screen.queryByRole('group', { name: /camera mode/i })).not.toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: /^free$/i })).not.toBeInTheDocument()
-  expect(screen.queryByTestId('controls-card')).not.toBeInTheDocument()
 })
 
-it('does not render the SENATI corner title', () => {
+it('shows the Bahía Sol title', () => {
   render(<App />)
-  expect(screen.queryByText('SENATI · Sede Principal')).not.toBeInTheDocument()
+  expect(screen.getByTestId('title-chip')).toHaveTextContent('Bahía Sol')
 })
 
-it('renders one info panel and one legend panel, and no old overlays', () => {
+it('names the page for assistive tech', () => {
   render(<App />)
-  expect(screen.getByTestId('place-panel')).toBeInTheDocument()
-  expect(screen.getByTestId('legend-panel')).toBeInTheDocument()
-  expect(screen.queryByTestId('info-card')).not.toBeInTheDocument()
-  expect(screen.queryByTestId('tooltip')).not.toBeInTheDocument()
-  expect(screen.queryByTestId('title-block')).not.toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: /bahía sol/i })).toBeInTheDocument()
+})
+
+it('shows the loading overlay while the scene loads', () => {
+  render(<App />)
+  expect(screen.getByTestId('loading-overlay')).toHaveAttribute('aria-hidden', 'false')
+})
+
+it('shows the error overlay with Retry when the scene fails', () => {
+  useAppStore.setState({ sceneStatus: 'error', sceneError: 'No WebGL' })
+  render(<App />)
+  expect(screen.getByTestId('error-overlay')).toHaveTextContent('No WebGL')
+  expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument()
 })

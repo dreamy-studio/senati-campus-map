@@ -2,8 +2,8 @@ import { useAppStore } from '../store'
 import { THEME } from '../theme'
 
 export function LoadingOverlay() {
-  const mapStatus = useAppStore((state) => state.mapStatus)
-  const isVisible = mapStatus === 'loading'
+  const sceneStatus = useAppStore((state) => state.sceneStatus)
+  const isVisible = sceneStatus === 'loading'
 
   return (
     <div
@@ -15,10 +15,11 @@ export function LoadingOverlay() {
       aria-hidden={!isVisible}
     >
       <div className="flex flex-col items-center gap-3">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20" style={{ borderTopColor: THEME.accent }} />
-        <span className="text-xs font-medium uppercase tracking-wider text-gray-400">
-          Loading Campus Map...
-        </span>
+        <div
+          className="h-8 w-8 animate-spin rounded-full border-2 border-white/20"
+          style={{ borderTopColor: THEME.accent }}
+        />
+        <span className="text-sm font-medium text-gray-400">Building Bahía Sol…</span>
       </div>
     </div>
   )

@@ -1,16 +1,18 @@
-import { MapCanvas } from './map/MapCanvas'
-import { LegendPanel } from './ui/LegendPanel'
-import { PlacePanel } from './ui/PlacePanel'
+import { ErrorOverlay } from './ui/ErrorOverlay'
+import { LoadingOverlay } from './ui/LoadingOverlay'
+import { TitleChip } from './ui/TitleChip'
 
 export default function App() {
   return (
     <div
       data-testid="app-shell"
-      className="relative h-dvh overflow-hidden bg-[#12151b] text-white"
+      className="relative h-dvh overflow-hidden text-white"
     >
-      <MapCanvas />
-      <PlacePanel />
-      <LegendPanel />
+      <h1 className="sr-only">Bahía Sol — a fictional coastal town</h1>
+      <TitleChip />
+      <main data-testid="scene-slot" />
+      <LoadingOverlay />
+      <ErrorOverlay />
     </div>
   )
 }
