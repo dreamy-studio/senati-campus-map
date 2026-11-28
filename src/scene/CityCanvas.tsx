@@ -6,6 +6,8 @@ import { City } from './City'
 import { labelAnchors, labelBridge } from './labelBridge'
 import { Landmarks } from './Landmarks'
 import { Lights } from './Lights'
+import { Props } from './Props'
+import { Residential } from './Residential'
 import { webglAvailable } from './webgl'
 
 /** Publishes the live camera and canvas size to the DOM label layer. */
@@ -47,6 +49,8 @@ export function CityCanvas() {
       <SceneBridge />
       <City />
       <Landmarks />
+      <Residential />
+      <Props />
     </Canvas>
   )
 }
