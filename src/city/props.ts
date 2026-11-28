@@ -19,30 +19,9 @@ export interface Bench {
   z: number
 }
 
-export interface Umbrella {
-  x: number
-  z: number
-}
-
-export interface Towel {
-  x: number
-  z: number
-}
-
-export interface Ball {
-  x: number
-  z: number
-}
-
 export interface StreetProps {
   lamps: Lamp[]
   benches: Bench[]
-}
-
-export interface BeachProps {
-  umbrellas: Umbrella[]
-  towels: Towel[]
-  balls: Ball[]
 }
 
 const CORNER_SIGNS = [-1, 1] as const
@@ -100,17 +79,4 @@ export function buildStreetProps(): StreetProps {
   }
 }
 
-export function buildBeachProps(): BeachProps {
-  const xs = positions(-576, 576, 36)
-  const umbrellas: Umbrella[] = [
-    ...xs.map((x) => ({ x, z: 222 })),
-    ...xs.map((x) => ({ x: x + 18, z: 232 })),
-  ]
-  const towels: Towel[] = umbrellas.map(({ x, z }) => ({ x: x + 5, z: z + 2 }))
-  const balls: Ball[] = [
-    { x: -180, z: 214 },
-    { x: 72, z: 236 },
-    { x: 324, z: 228 },
-  ]
-  return { umbrellas, towels, balls }
-}
+
