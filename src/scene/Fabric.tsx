@@ -3,10 +3,15 @@ import type { InstancedMesh } from 'three'
 import { Object3D } from 'three'
 import { buildFabric, type FabricBuilding } from '../city/fabric'
 import { PALETTE } from '../city/palette'
+import {
+  FABRIC_TONES,
+  fabricRoofUnits,
+  groupFabricByKind,
+} from './fabricGroups'
 
 const FABRIC = buildFabric()
-const BUILDINGS = FABRIC.buildings
-const ROOF_UNITS = BUILDINGS.filter((building) => building.height >= 10)
+const GROUPS = groupFabricByKind(FABRIC.buildings)
+const ROOF_UNITS = fabricRoofUnits(FABRIC.buildings)
 
 type Placer = (dummy: Object3D, building: FabricBuilding) => void
 
@@ -45,43 +50,39 @@ const placeRoofUnit: Placer = (dummy, building) => {
   dummy.scale.set(building.width * 0.28, 2, building.depth * 0.28)
 }
 
-/** Static, instanced infill buildings for the map's empty blocks. */
-export function Fabric() {
-  const bodiesRef = useRef<InstancedMesh>(null)
-  const roofsRef = useRef<InstancedMesh>(null)
-  const unitsRef = useRef<InstancedMesh>(null)
+function BuildingInstances({
+  buildings,
+  color,
+  place,
+}: {
+  buildings: readonly FabricBuilding[]
+  color: string
+  place: Placer
+}) {
+  const ref = useRef<InstancedMesh>(null)
 
   useLayoutEffect(() => {
-    writeMatrices(bodiesRef.current, BUILDINGS, placeBody)
-    writeMatrices(roofsRef.current, BUILDINGS, placeRoof)
-    writeMatrices(unitsRef.current, ROOF_UNITS, placeRoofUnit)
-  }, [])
+    writeMatrices(ref.current, buildings, place)
+  }, [buildings, place])
 
   return (
+    <instancedMesh ref={ref} args={[undefined, undefined, buildings.length]}>
+      <boxGeometry args={[1, 1, 1]} />
+      <meshStandardMaterial color={color} />
+    </instancedMesh>
+  )
+}
+
+/** Static, instanced infill buildings for the mixed blocks of the wider city. */
+export function Fabric() {
+  return (
     <>
-      <instancedMesh
-        ref={bodiesRef}
-        args={[undefined, undefined, BUILDINGS.length]}
-      >
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={PALETTE.wall} />
-      </instancedMesh>
+      <BuildingInstances buildings={GROUPS.low} color={FABRIC_TONES.low} place={placeBody} />
+      <BuildingInstances buildings={GROUPS.mid} color={FABRIC_TONES.mid} place={placeBody} />
+      <BuildingInstances buildings={GROUPS.tower} color={FABRIC_TONES.tower} place={placeBody} />
 
-      <instancedMesh
-        ref={roofsRef}
-        args={[undefined, undefined, BUILDINGS.length]}
-      >
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={PALETTE.flatRoof} />
-      </instancedMesh>
-
-      <instancedMesh
-        ref={unitsRef}
-        args={[undefined, undefined, ROOF_UNITS.length]}
-      >
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={PALETTE.wallShade} />
-      </instancedMesh>
+      <BuildingInstances buildings={FABRIC.buildings} color={PALETTE.flatRoof} place={placeRoof} />
+      <BuildingInstances buildings={ROOF_UNITS} color={PALETTE.wallShade} place={placeRoofUnit} />
     </>
   )
 }

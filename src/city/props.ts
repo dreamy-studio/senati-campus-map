@@ -1,5 +1,5 @@
 import { buildFabric } from './fabric'
-import { blockRect, GRID } from './layout'
+import { buildCity } from './layout'
 
 export type TreeVariant = 'palm' | 'jacaranda' | 'street'
 
@@ -25,6 +25,12 @@ export interface StreetProps {
 }
 
 const CORNER_SIGNS = [-1, 1] as const
+const CITY = buildCity()
+const PROMENADE = CITY.promenade
+
+function promenadePositions(step: number): number[] {
+  return positions(PROMENADE.x - PROMENADE.width / 2, PROMENADE.x + PROMENADE.width / 2, step)
+}
 
 function positions(from: number, to: number, step: number): number[] {
   const result: number[] = []
@@ -35,33 +41,34 @@ function positions(from: number, to: number, step: number): number[] {
 }
 
 export function buildTrees(): Tree[] {
-  const promenadePalms = positions(-600, 600, 24).map((x) => ({
+  const promenadePalms = promenadePositions(24).map((x) => ({
     x,
-    z: 195,
+    z: PROMENADE.z,
     variant: 'palm' as const,
   }))
-  const roadPalms = positions(-600, 600, 48).flatMap((x) => [
-    { x, z: 168, variant: 'palm' as const },
-    { x, z: 184, variant: 'palm' as const },
+  const roadPalms = promenadePositions(48).flatMap((x) => [
+    { x, z: PROMENADE.z - PROMENADE.depth * 1.35, variant: 'palm' as const },
+    { x, z: PROMENADE.z - PROMENADE.depth * 0.55, variant: 'palm' as const },
   ])
   const jacarandas = Array.from({ length: 6 }, (_, i) => {
     const angle = (i * Math.PI) / 3
     return {
-      x: 22 * Math.cos(angle),
-      z: -44 + 22 * Math.sin(angle),
+      x: CITY.park.x + 22 * Math.cos(angle),
+      z: CITY.park.z + 22 * Math.sin(angle),
       variant: 'jacaranda' as const,
     }
   })
   const cornerTrees: Tree[] = []
-  for (let row = GRID.minRow; row <= GRID.maxRow; row += 1) {
-    for (let col = GRID.minCol; col <= GRID.maxCol; col += 1) {
-      const { x, z, width, depth } = blockRect(col, row)
-      const insetX = width / 2 - 6
-      const insetZ = depth / 2 - 6
-      for (const sx of CORNER_SIGNS) {
-        for (const sz of CORNER_SIGNS) {
-          cornerTrees.push({ x: x + sx * insetX, z: z + sz * insetZ, variant: 'street' })
-        }
+  for (const { rect } of CITY.blocks) {
+    const insetX = rect.width / 2 - 6
+    const insetZ = rect.depth / 2 - 6
+    for (const sx of CORNER_SIGNS) {
+      for (const sz of CORNER_SIGNS) {
+        cornerTrees.push({
+          x: rect.x + sx * insetX,
+          z: rect.z + sz * insetZ,
+          variant: 'street',
+        })
       }
     }
   }
@@ -74,8 +81,8 @@ export function buildTrees(): Tree[] {
 
 export function buildStreetProps(): StreetProps {
   return {
-    lamps: positions(-600, 600, 30).map((x) => ({ x, z: 187 })),
-    benches: positions(-600, 600, 60).map((x) => ({ x, z: 199 })),
+    lamps: promenadePositions(30).map((x) => ({ x, z: PROMENADE.z - 8 })),
+    benches: promenadePositions(60).map((x) => ({ x, z: PROMENADE.z + 4 })),
   }
 }
 

@@ -4,15 +4,17 @@ import { Object3D } from 'three'
 import { buildFabric } from '../city/fabric'
 import { buildCity } from '../city/layout'
 import { PALETTE } from '../city/palette'
-import type { Road } from '../city/types'
-
-interface Slab {
-  position: readonly [x: number, y: number, z: number]
-  scale: readonly [width: number, height: number, depth: number]
-}
+import {
+  arterialCrossings,
+  arterialDashes,
+  localTicks,
+  roadCasings,
+  roadSurfaces,
+  type RoadSlab,
+} from './roadSlabs'
 
 interface InstancedSlabsProps {
-  slabs: readonly Slab[]
+  slabs: readonly RoadSlab[]
   color: string
 }
 
@@ -46,56 +48,23 @@ function InstancedSlabs({ slabs, color }: InstancedSlabsProps) {
 
 const city = buildCity()
 
-const FABRIC_GREENS: readonly Slab[] = buildFabric().greens.map((green) => ({
+const FABRIC_GREENS: readonly RoadSlab[] = buildFabric().greens.map((green) => ({
   position: [green.x, 0.13, green.z],
   scale: [green.width, 0.02, green.depth],
 }))
 
-const SIDEWALKS: readonly Slab[] = city.blocks.map(({ rect }) => ({
+const SIDEWALKS: readonly RoadSlab[] = city.blocks.map(({ rect }) => ({
   position: [rect.x, 0.06, rect.z],
   scale: [rect.width, 0.12, rect.depth],
 }))
 
-const ROADS: readonly Slab[] = city.roads.map((road) => ({
-  position: road.axis === 'z'
-    ? [road.center, 0.01, (road.from + road.to) / 2]
-    : [(road.from + road.to) / 2, 0.01, road.center],
-  scale: road.axis === 'z'
-    ? [road.width, 0.02, road.to - road.from]
-    : [road.to - road.from, 0.02, road.width],
-}))
+const ROAD_CASINGS = roadCasings(city.roads)
+const ROAD_SURFACES = roadSurfaces(city.roads)
+const ARTERIAL_DASHES = arterialDashes(city.roads)
+const LOCAL_TICKS = localTicks(city.roads)
+const CROSSING_BARS = arterialCrossings(city.roads)
 
-// The residential bands start at z = -185 and |x| = 279; each lane hugs that inner edge.
-const SERVICE_LANES: readonly Slab[] = [
-  { position: [0, 0.01, -188], scale: [680, 0.02, 6] },
-  { position: [282, 0.01, -9], scale: [6, 0.02, 352] },
-  { position: [-282, 0.01, -9], scale: [6, 0.02, 352] },
-]
-
-const DASH_PITCH = 8
-const DASH_LENGTH = 4
-const DASH_WIDTH = 0.4
-
-function dashedMarkings(roads: readonly Road[]): readonly Slab[] {
-  const slabs: Slab[] = []
-  for (const road of roads) {
-    const crossings = roads.filter((other) => other.axis !== road.axis)
-    for (let along = road.from + DASH_PITCH / 2; along < road.to; along += DASH_PITCH) {
-      const insideIntersection = crossings.some(
-        (other) => Math.abs(along - other.center) < other.width / 2 + DASH_LENGTH / 2,
-      )
-      if (insideIntersection) continue
-      slabs.push(road.axis === 'z'
-        ? { position: [road.center, 0.03, along], scale: [DASH_WIDTH, 0.01, DASH_LENGTH] }
-        : { position: [along, 0.03, road.center], scale: [DASH_LENGTH, 0.01, DASH_WIDTH] })
-    }
-  }
-  return slabs
-}
-
-const MARKINGS = dashedMarkings(city.roads)
-
-const PARK_PATHS: readonly Slab[] = [
+const PARK_PATHS: readonly RoadSlab[] = [
   { position: [city.park.x, 0.14, city.park.z], scale: [city.park.width, 0.02, 4] },
   { position: [city.park.x, 0.14, city.park.z], scale: [4, 0.02, city.park.depth] },
 ]
@@ -106,7 +75,7 @@ const LINE = 0.4
 const HALF_PITCH_WIDTH = PITCH_WIDTH / 2
 const HALF_PITCH_DEPTH = PITCH_DEPTH / 2
 
-const FIELD_LINES: readonly Slab[] = [
+const FIELD_LINES: readonly RoadSlab[] = [
   { position: [city.field.x, 0.15, city.field.z - HALF_PITCH_DEPTH], scale: [PITCH_WIDTH + LINE, 0.02, LINE] },
   { position: [city.field.x, 0.15, city.field.z + HALF_PITCH_DEPTH], scale: [PITCH_WIDTH + LINE, 0.02, LINE] },
   { position: [city.field.x - HALF_PITCH_WIDTH, 0.15, city.field.z], scale: [LINE, 0.02, PITCH_DEPTH + LINE] },
@@ -118,7 +87,7 @@ const GOAL_WIDTH = 8
 const GOAL_HEIGHT = 3
 const POST = 0.3
 
-const GOAL_BARS: readonly Slab[] = [-1, 1].flatMap((side) => {
+const GOAL_BARS: readonly RoadSlab[] = [-1, 1].flatMap((side) => {
   const x = city.field.x + side * HALF_PITCH_WIDTH
   return [
     { position: [x, GOAL_HEIGHT / 2, city.field.z - GOAL_WIDTH / 2] as const, scale: [POST, GOAL_HEIGHT, POST] as const },
@@ -135,9 +104,11 @@ export function City() {
         <meshStandardMaterial color={PALETTE.grass} />
       </mesh>
 
-      <InstancedSlabs slabs={ROADS} color={PALETTE.asphalt} />
-      <InstancedSlabs slabs={SERVICE_LANES} color={PALETTE.asphalt} />
-      <InstancedSlabs slabs={MARKINGS} color={PALETTE.roadMarking} />
+      <InstancedSlabs slabs={ROAD_CASINGS} color={PALETTE.sidewalk} />
+      <InstancedSlabs slabs={ROAD_SURFACES} color={PALETTE.asphalt} />
+      <InstancedSlabs slabs={ARTERIAL_DASHES} color={PALETTE.roadMarking} />
+      <InstancedSlabs slabs={LOCAL_TICKS} color={PALETTE.roadMarking} />
+      <InstancedSlabs slabs={CROSSING_BARS} color={PALETTE.roadMarking} />
       <InstancedSlabs slabs={SIDEWALKS} color={PALETTE.sidewalk} />
       <InstancedSlabs slabs={FABRIC_GREENS} color={PALETTE.parkLawn} />
 
