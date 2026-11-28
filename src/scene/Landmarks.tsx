@@ -12,14 +12,13 @@ import { buildCity } from '../city/layout'
 import { LANDMARK_TYPES, PALETTE } from '../city/palette'
 import type { Landmark } from '../city/types'
 import { useAppStore } from '../store'
+import { LANDMARK_VISUALS } from './landmarkVisuals'
 import { pickLandmark } from './pick'
 import { facadeTexture } from './textures'
 
 const city = buildCity()
 
-const OUTLINE_OPACITY = 0.55
 const ROOF_THICKNESS = 0.6
-const SIGN_HEIGHT = 1.6
 const SIGN_DEPTH = 0.25
 const PARK_OUTLINE_Y = 0.05
 const RING_Y = 0.2
@@ -76,7 +75,7 @@ function HoverRing({
       <meshBasicMaterial
         color={LANDMARK_TYPES[landmark.type].color}
         transparent
-        opacity={0.9}
+        opacity={LANDMARK_VISUALS.ringOpacity}
         side={DoubleSide}
         depthWrite={false}
       />
@@ -138,7 +137,7 @@ function MassLandmark({
         userData={userData}
         {...handlers}
       >
-        <boxGeometry args={[width * 0.7, SIGN_HEIGHT, SIGN_DEPTH]} />
+        <boxGeometry args={[width * 0.7, LANDMARK_VISUALS.signHeight, SIGN_DEPTH]} />
         <meshStandardMaterial color={color} />
       </mesh>
 
@@ -163,7 +162,11 @@ function MassLandmark({
         <lineBasicMaterial
           color={color}
           transparent
-          opacity={hovered ? 1 : OUTLINE_OPACITY}
+          opacity={
+            hovered
+              ? LANDMARK_VISUALS.hoverOutlineOpacity
+              : LANDMARK_VISUALS.idleOutlineOpacity
+          }
         />
       </lineSegments>
 
@@ -214,7 +217,11 @@ function ParkLandmark({
         <lineBasicMaterial
           color={color}
           transparent
-          opacity={hovered ? 1 : OUTLINE_OPACITY}
+          opacity={
+            hovered
+              ? LANDMARK_VISUALS.hoverOutlineOpacity
+              : LANDMARK_VISUALS.idleOutlineOpacity
+          }
           depthTest={false}
         />
       </lineLoop>
