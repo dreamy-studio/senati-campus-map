@@ -12,14 +12,14 @@ it('renders a full-viewport, non-scrolling shell', () => {
   expect(screen.getByTestId('app-shell')).toHaveClass('h-dvh', 'overflow-hidden')
 })
 
-it('shows the Bahía Sol title', () => {
+it('shows the Carabayork title', () => {
   render(<App />)
-  expect(screen.getByTestId('title-chip')).toHaveTextContent('Bahía Sol')
+  expect(screen.getByTestId('title-chip')).toHaveTextContent('Carabayork')
 })
 
 it('names the page for assistive tech', () => {
   render(<App />)
-  expect(screen.getByRole('heading', { name: /bahía sol/i })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: /carabayork/i })).toBeInTheDocument()
 })
 
 it('shows the loading overlay while the scene loads', () => {

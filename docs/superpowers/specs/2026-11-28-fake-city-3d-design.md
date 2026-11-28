@@ -15,7 +15,7 @@ Ctrl-drag to rotate and tilt, with the inverted 0.4°/px rotation — and every 
 always-on outline and label. Hovering a landmark strengthens its outline and shows a name/type
 tooltip. The category legend is gone.
 
-The town is called **Bahía Sol**; the name appears in a small title chip. Rename freely.
+The town is called **Carabayork**; the name appears in a small title chip. Rename freely.
 
 ## Goals
 
@@ -209,7 +209,7 @@ The town is called **Bahía Sol**; the name appears in a small title chip. Renam
 | `src/scene/projection.ts` | Pure world→screen projection with visibility test. |
 | `src/scene/textures.ts` | Procedural facade canvas texture. |
 | `src/ui/Tooltip.tsx` | Hover tooltip (replaces `PlacePanel`). |
-| `src/ui/TitleChip.tsx` | "Bahía Sol" title chip, top-left. |
+| `src/ui/TitleChip.tsx` | "Carabayork" title chip, top-left. |
 | `src/ui/LoadingOverlay.tsx` | Loading state. |
 | `src/ui/ErrorOverlay.tsx` | WebGL/renderer failure with retry. |
 | `src/store.ts` | `sceneStatus`, `sceneError`, `hoveredId`. |
@@ -292,7 +292,7 @@ At 1280×800, 1440×900 and 1920×1080:
   pointer/wheel events into it.
 - **Labels are DOM**, not 3D text: crisper, accessible, Tailwind-styled, and testable in jsdom.
 - **Outlines are `EdgesGeometry` line segments** on each landmark mass, not a post-process.
-- **Town name:** Bahía Sol. Title chip is small, top-left, and non-interactive.
+- **Town name:** Carabayork. Title chip is small, top-left, and non-interactive.
 - **The old fixed category palette is retired.** The town palette above replaces it; landmark
   types are a small closed table used only for accents and tooltip text, not a legend.
 - **Residential filler is seeded**, not random: `mulberry32(seed)` with seed `20261128`.
@@ -308,7 +308,7 @@ At 1280×800, 1440×900 and 1920×1080:
   through an invisible footprint plane. The football field is scenery with no outline or label.
 - **The tooltip and label layers share the store's `hoveredId`.** No new event bus.
 - **Old docs are deleted from the working tree**, not archived in place; git history keeps them.
-- **`package.json` name** becomes `bahia-sol`; the repository folder may keep its current name.
+- **`package.json` name** becomes `carabayork`; the repository folder may keep its current name.
 
 ## What is left to the builder
 

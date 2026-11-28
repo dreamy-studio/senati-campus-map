@@ -8,7 +8,7 @@ export default function App() {
       data-testid="app-shell"
       className="relative h-dvh overflow-hidden text-white"
     >
-      <h1 className="sr-only">Bahía Sol — a fictional coastal town</h1>
+      <h1 className="sr-only">Carabayork — a fictional coastal town</h1>
       <TitleChip />
       <main data-testid="scene-slot" />
       <LoadingOverlay />

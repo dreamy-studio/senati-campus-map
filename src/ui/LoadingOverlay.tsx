@@ -19,7 +19,7 @@ export function LoadingOverlay() {
           className="h-8 w-8 animate-spin rounded-full border-2 border-white/20"
           style={{ borderTopColor: THEME.accent }}
         />
-        <span className="text-sm font-medium text-gray-400">Building Bahía Sol…</span>
+        <span className="text-sm font-medium text-gray-400">Building Carabayork…</span>
       </div>
     </div>
   )
