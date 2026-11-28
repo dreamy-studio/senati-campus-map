@@ -1,152 +1,123 @@
-# SENATI Campus Map
+# Carabayork
 
-A single-screen 3D landing page for the **SENATI Sede Principal** campus in San Martín de Porres, Lima, Peru.
+A single-screen 3D landing page for **Carabayork**, a fictional coastal town. The scene fills the
+viewport: a hand-authored 5 × 4 street grid, a central park with a fountain, a football field,
+low-rise residential bands, a palm-lined promenade, a sloping beach and an animated ocean.
 
-- **Campus:** SENATI Sede Principal (Av. Alfredo Mendiola 3520, Independencia / San Martín de Porres, Lima)
-- **Plus Code:** `2W2Q+89 San Martín de Porres, Peru`
-- **Coordinates:** `[-77.0604, -11.999]` (centre of `src/data/campus.json`)
+There is no map data source. Every building, road, tree, car, wave and label is authored in this
+repository or generated in code at runtime; nothing is fetched at page load.
 
-The map fills the viewport with zero page scrolling. Places are loaded from committed OpenStreetMap GeoJSON data and drawn as category-coloured dots with labels; buildings are not drawn at rest. Hovering a dot reveals its footprint at 35 % opacity with a thin outline, plus a top-centre tooltip showing the place name and category. Visitors explore a single always-on 3D campus overview: drag to pan, scroll to zoom, and right-drag (or Ctrl-drag) to rotate and tilt at roughly 0.4°/px. The bottom-left category legend is the only controls panel.
+## Landmarks
 
----
+Thirteen landmarks sit in the grid. Each has an always-on type-coloured outline and a DOM label.
+Hovering one brightens its outline, adds a ground ring and shows a name/type tooltip at the top
+centre. There is no click interaction and no legend.
 
-## Tech Stack
+- **North row:** School, Public Library, Hospital, Pharmacy, Police Station
+- **Second row:** Supermarket, Central Park, Restaurant, Bakery
+- **Third row:** Shopping Mall, Cinema, Sports Center
+- **Coastal row:** Bus Station
 
-- **Framework:** Vite 6 · React 19 · TypeScript 5.7
+Also in the scene: a **Residential Area** district sign, a scenery football field (no outline or
+hover target), two parked buses at the station, and 14 clock-driven cars on four lanes.
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| Left-drag | Pan the camera target across the ground |
+| Wheel | Zoom between distance 140 and 900 |
+| Right-drag or Ctrl + left-drag | Rotate horizontally at −0.4°/px (inverted) and tilt vertically at +0.5°/px |
+
+The polar angle is clamped to 8–60°, and the target stays within `x ∈ [-320, 320]`,
+`z ∈ [-260, 320]`. The initial view is target `(0, 0, 0)`, azimuth `0`, polar `42°`, distance
+`600`. The page never scrolls. Enabling reduced motion freezes the cars and the water.
+
+## Tech stack
+
+- **Framework:** Vite 6 · React 19 · TypeScript 5.7 (strict)
+- **3D:** Three.js 0.187 · `@react-three/fiber` 9.8 — no `drei`, no post-processing
 - **Styling:** Tailwind CSS 4 · Inter Variable font
-- **Mapping:** MapLibre GL JS 5 (with vector tiles from OpenFreeMap Liberty style)
-- **State:** Zustand 5
-- **Testing:** Vitest 3 · Testing Library · MapLibre GL Style Spec validator
-- **Deployment:** Static hosting on Vercel (no runtime server, API keys, or environment variables)
-
----
+- **State:** Zustand 5 (scene status and hover only)
+- **Testing:** Vitest 3 · Testing Library · jsdom
+- **Deployment:** static site on Vercel; no API keys, environment variables or server functions
 
 ## Commands
 
 ```bash
-# Install dependencies
-pnpm install
-
-# Start local development server
-pnpm dev
-
-# Run Vitest unit & integration test suite
-pnpm test
-
-# Run TypeScript type check
-pnpm typecheck
-
-# Build production bundle in dist/
-pnpm build
-
-# Refresh campus place data from Overpass API (requires network)
-pnpm data
-
-# Transform a saved Overpass JSON response offline
-pnpm data --from-file overpass.json
+pnpm install     # install dependencies
+pnpm dev         # local development server
+pnpm test        # run the Vitest suite
+pnpm typecheck   # tsc --noEmit
+pnpm build       # production bundle in dist/
+pnpm preview     # serve the production bundle locally
 ```
 
----
+There is no data-fetch command: the town is defined in source code. Run
+`pnpm typecheck && pnpm test && pnpm build` before calling a change done.
 
-## Campus Data Refresh (`pnpm data`)
+## Structure
 
-Campus places are pre-fetched from OpenStreetMap via the Overpass API and saved to `src/data/places.geojson`. There are **no runtime Overpass calls** when loading the site.
+| Path | Responsibility |
+| --- | --- |
+| `src/city/types.ts` | `Landmark`, `Block`, `Road`, `CityModel` and coast types; closed landmark type union. |
+| `src/city/palette.ts` | Fixed palette, landmark type labels and accent colours. |
+| `src/city/layout.ts` | Pure grid, roads and 13 landmark specs; `buildCity()`. |
+| `src/city/residential.ts` | Seeded (`20261128`) low-rise house generator. |
+| `src/city/props.ts` | Deterministic palms, trees, lamps, benches and beach props. |
+| `src/city/traffic.ts` | Four lane loops and the pure `carPose(t)` clock function. |
+| `src/city/coast.ts` | Pure promenade → beach → seabed ramp height (`shoreY`). |
+| `src/scene/CityCanvas.tsx` | WebGL check, `<Canvas>` setup, scene tree and ready status. |
+| `src/scene/City.tsx` | Ground, roads, markings, park, fountain and football field. |
+| `src/scene/Landmarks.tsx` | Landmark masses, signage, outlines, hover raycast and ring. |
+| `src/scene/Residential.tsx` | Instanced houses and hip roofs. |
+| `src/scene/Props.tsx` | Instanced palms, trees, lamps, benches, beach props, cars and buses. |
+| `src/scene/Coast.tsx` | Promenade, railing, sand ramp and the ocean shader. |
+| `src/scene/Lights.tsx` | Hemisphere light, shadow-casting sun and fog. |
+| `src/scene/Labels.tsx` | DOM label layer projected from the live camera. |
+| `src/scene/labelBridge.ts` | Imperative camera/size bridge between the render loop and labels. |
+| `src/scene/labelLayout.ts` | Pure priority-based label decluttering. |
+| `src/scene/CameraRig.tsx` | Pointer/wheel handlers and damped camera writes. |
+| `src/scene/camera.ts` | Pure orbit math: rotate, pan, zoom, clamp. |
+| `src/scene/projection.ts` | Pure world → screen projection with visibility test. |
+| `src/scene/pick.ts` | Pure nearest-landmark selection from raycast hits. |
+| `src/scene/useReducedMotion.ts` | `prefers-reduced-motion` hook. |
+| `src/scene/webgl.ts` | WebGL availability probe. |
+| `src/scene/textures.ts` | Procedural canvas facade texture. |
+| `src/ui/` | Title chip, tooltip, loading overlay, error overlay with retry. |
+| `src/App.tsx` | Full-viewport shell (`h-dvh overflow-hidden`) and overlay composition. |
+| `src/store.ts` | Zustand store: `sceneStatus`, `sceneError`, `hoveredId`. |
+| `src/theme.ts`, `src/index.css` | UI chrome tokens, sky gradient and reduced-motion rules. |
+| `docs/superpowers/` | Design spec in `specs/` and implementation plan in `plans/`. |
 
-The Overpass query queries nodes, ways, and relations within the campus bounding box with a 90-second timeout:
+Pure logic lives in `src/city` and the `.ts` helpers under `src/scene` so it can be unit tested in
+jsdom. WebGL rendering is verified by hand in a browser.
 
-```overpass
-[out:json][timeout:90];
-(
-  nwr["building"](-12.0018,-77.0635,-11.9965,-77.0575);
-  nwr["amenity"](-12.0018,-77.0635,-11.9965,-77.0575);
-  nwr["shop"](-12.0018,-77.0635,-11.9965,-77.0575);
-  nwr["leisure"](-12.0018,-77.0635,-11.9965,-77.0575);
-  nwr["tourism"](-12.0018,-77.0635,-11.9965,-77.0575);
-  nwr["landuse"](-12.0018,-77.0635,-11.9965,-77.0575);
-);
-out geom;
-```
+## No external data or assets
 
-> **Note:** The Overpass server may take 30–90 seconds or occasionally rate-limit during peak hours. If it fails, retry after a few moments or pass a local JSON snapshot with `--from-file`.
+- No OpenStreetMap, Overpass, GeoJSON, basemap or tiles; no georeferencing.
+- No API keys, environment variables, runtime network calls or server functions.
+- No downloaded 3D models, image textures or fonts beyond the bundled Inter package. The facade
+  texture is drawn on a canvas at runtime; all meshes are code-generated primitives.
+- The layout is deterministic: a reload reproduces the same town, props and traffic phases.
 
-At build/fetch time, `scripts/fetch-places.ts`:
-1. Resolves OSM tags against the closed eleven-category table. Unknown features are dropped.
-2. Assigns English generic labels only to unnamed park and pitch areas (*Park*, *Pitch*).
-3. Drops any feature with neither an OSM name nor a generic label, so no `Unnamed …` place is ever rendered.
-4. Commits clean GeoJSON in `src/data/places.geojson`. Derived heights (`levels * 3.2m`, clamped to 4–60 m) stay in the data as informational metadata but are not displayed.
+## Manual browser checks
 
----
+These require a real browser with WebGL (jsdom cannot run them). At 1280 × 800, 1440 × 900 and
+1920 × 1080:
 
-## Editing Categories (`src/categories.ts`)
+1. The initial view shows ocean and beach at the bottom, park in the centre and legible landmarks;
+   the page never scrolls.
+2. Left-drag pans, wheel zoom reaches both clamps, right/Ctrl-drag rotates inverted, and vertical
+   drag tilts up to the polar limit.
+3. All 13 landmarks show outlines and labels; hover brightens one and shows ring and tooltip;
+   leaving clears it.
+4. Labels stay pinned, hide behind the camera and declutter at maximum zoom-out; all names remain
+   in the DOM.
+5. Cars move, water animates, shadows land; reduced motion freezes animation; no console errors.
+6. Resize keeps the town framed, and Retry works after forcing the error state.
 
-`src/categories.ts` is the single source of truth for place categorisation, colors, and render styles.
+## Deploying
 
-The eleven categories are education, food, market, shop, park, sport, worship, finance, health, community and entertainment.
-
-Each category defines:
-- `id`: unique `CategoryId` identifier
-- `label`: English display name for the hover tooltip
-- `color`: hex color code from the fixed design palette
-- `style`: `'fill'` for solid area fills, or `'outline'` for outline/tinted areas
-- `genericLabel` (optional): English fallback label for unnamed areas (e.g. `Park`)
-- `matches`: tag-matching predicate `(tags: Record<string, string>) => boolean`
-
-### Palette Tokens
-- **Sky (`#5aa9e6`):** Education & Community
-- **Coral (`#ef6f6c`):** Food & Drink
-- **Amber (`#f2b134`):** Market
-- **Violet (`#9b7ede`):** Shop & Entertainment
-- **Lime (`#8bc34a`):** Park & Garden
-- **Teal (`#2ec4b6`):** Sport & Health
-- **Pink (`#e56b9f`):** Worship
-- **Bone (`#e8e2d6`):** Finance
-- **Orange (`#f08a3c`) and slate (`#6b7a8f`):** part of the fixed palette, not assigned to a current category
-
----
-
-## Manual QA Checklist
-
-Before deploying or after visual changes, verify the following in a desktop browser:
-
-- [ ] **Campus framing:** The overview fits the campus box cleanly on load at 1280×800, 1440×900, and 1920×1080 viewports without page scrollbars.
-- [ ] **Camera controls:**
-  - No separate controls card is present; the category legend is the only panel.
-  - Right-drag and Ctrl-drag rotate the map in the inverted direction at roughly 0.4°/px; an opposite drag restores the original frame.
-  - Vertical drag tilts with the native sign and stops hard at 60°; it cannot go below 0°.
-  - Left-drag pans freely in any direction, with no bounds clamp or snap-back.
-  - Scrolling out stops at zoom 12; further scrolling does not change the view.
-- [ ] **Resize:** Resizing the window re-fits the single overview, with no page scrollbars at 1280×800, 1440×900 and 1920×1080.
-- [ ] **Feature hover & inspection:**
-  - Places render as coloured dots with labels; buildings are not drawn at rest and uncategorised OSM features are dropped at fetch time.
-  - Hovering a dot shows a pointer cursor, reveals its footprint at ~35 % opacity with a thin outline, and shows a top-centre tooltip with the name above the category label. Point-only places show the tooltip and enlarged dot without a polygon.
-  - Clicking a place does nothing: there is no dialog, close button or `Esc` handler. Leaving the dot clears the tooltip and footprint.
-  - Toggling a category in the legend immediately hides its dots and labels and clears any active hover.
-  - No `Unnamed …` place or label appears anywhere; unnamed parks and pitches fall back to *Park* and *Pitch*, named ones keep their OSM name.
-  - Every category colour is distinguishable on the dark basemap.
-- [ ] **Accessibility:**
-  - The tooltip is hover-only with no interactive controls to tab through; the map canvas keeps focus rings (`#5aa9e6`).
-- [ ] **Reduced motion & transparency:**
-  - Enabling `prefers-reduced-motion` changes nothing visually now that there are no camera transitions.
-  - Enabling `prefers-reduced-transparency` disables backdrop blur filters.
-- [ ] **Error handling & recovery:**
-  - When tile network requests fail or WebGL is disabled, the error overlay displays with an informative message and a functional "Retry" button.
-
----
-
-## Deploying to Vercel
-
-The app is a static site; no API keys, environment variables or server functions are needed.
-
-- **Framework preset:** Vite
-- **Build command:** `pnpm build`
-- **Output directory:** `dist`
-- **Install command:** `pnpm install` (Vercel's default for a `pnpm-lock.yaml` repo)
-
-Deploy from the CLI with `pnpm dlx vercel --prod`, or import the repository in the Vercel dashboard with the settings above. After deployment, confirm the production URL shows the 3D map, the OpenFreeMap/OSM attribution, and the 3D campus overview.
-
----
-
-## Attribution
-
-- **Map Data:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
-- **Basemap Tiles & Style:** [OpenFreeMap](https://openfreemap.org/) (Liberty style)
+Static Vite site: framework preset **Vite**, build command `pnpm build`, output directory `dist`,
+install command `pnpm install`. No secrets or server functions are needed.

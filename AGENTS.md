@@ -1,105 +1,145 @@
 # AGENTS.md
 
-Project guidance for AI agents and new contributors. Read this before touching code.
+Project guidance for AI agents and contributors. Read this before touching code.
 
 ## What this is
 
-A single-screen 3D landing page for the **SENATI Sede Principal** campus in San Martín de
-Porres, Lima (plus code `2W2Q+89`). The map fills the viewport: no page scroll, one always-on 3D
-campus overview, and places drawn as category-coloured dots from OpenStreetMap data. Hovering a
-dot reveals its footprint and a name/type tooltip.
+**Carabayork** is a one-screen 3D landing page for a fictional coastal town. A hand-authored,
+deterministic city is rendered with React Three Fiber: a 5 × 4 street grid with 13 named
+landmarks, a central park, a football field, seeded residential bands, a promenade, a beach and
+an animated ocean. Landmarks carry always-on outlines and DOM labels; hovering brightens one
+outline, adds a ground ring and shows a top-centre name/type tooltip.
 
-**Current state:** all blocks implemented, hover-only place dots with a category legend.
+**Current state:** the rewrite is complete — all 13 landmarks, DOM labels, hover, houses, props,
+traffic, coast and water are implemented and unit tested.
 
 ## Read first
 
-- `docs/superpowers/specs/2026-11-23-hover-only-tooltip-and-category-trim-design.md` — the design source of truth for the hover-only tooltip and category table.
-- `docs/superpowers/specs/2026-11-22-flat-outlines-and-english-design.md` — the design source of truth for the flat English overview.
-- `docs/superpowers/specs/2026-11-22-top-view-only-redesign-design.md` — historical design; its camera/mode sections are still authoritative for the single overview.
-- `docs/superpowers/specs/2026-11-21-campus-map-design.md` — historical design; its camera/mode sections are superseded.
-- `PLAN.md` — historical implementation plan; its camera/mode sections are superseded.
+- `docs/superpowers/specs/2026-11-28-fake-city-3d-design.md` — design source of truth.
+- `docs/superpowers/plans/2026-11-28-fake-city-3d.md` — implementation plan and task record.
 
 If a change contradicts the spec, stop and raise it rather than silently diverging.
 
 ## Stack
 
-Vite 6 · React 19 · TypeScript 5.7 · Tailwind CSS 4 · MapLibre GL JS 5 · Zustand 5 · Vitest 3.
-Deployed as a static site on Vercel.
+Vite 6 · React 19 · TypeScript 5.7 (strict) · Tailwind CSS 4 · Three.js 0.187 ·
+`@react-three/fiber` 9.8 · Zustand 5 · Vitest 3 with Testing Library and jsdom · Inter Variable
+font. Static hosting on Vercel.
 
-These are the versions actually installed. The design doc names newer majors; do not upgrade a
-major just to match it — the camera API used here exists in MapLibre 5 and 6 alike.
+These are the versions declared by `package.json`. Do not add `drei`, a post-processing stack or
+new major versions just to match older docs. No lint config; `tsc --noEmit` is the type gate.
 
 ## Commands
 
 ```bash
-pnpm install
-pnpm dev          # local map
-pnpm test         # Vitest
-pnpm typecheck    # tsc --noEmit
-pnpm build        # production bundle in dist/
-pnpm data         # refresh src/data/places.geojson from Overpass (needs network)
-pnpm data --from-file overpass.json   # transform a saved Overpass response offline
+pnpm install   # install dependencies
+pnpm dev       # local dev server
+pnpm test      # Vitest suite (jsdom)
+pnpm typecheck # tsc --noEmit
+pnpm build     # tsc -b && vite build → dist/
+pnpm preview   # serve the production bundle locally
 ```
 
-`pnpm data` is the only command that touches the network beyond map tiles. Run it only when the
-campus data or the category table changes, and commit the regenerated GeoJSON.
+There is no `pnpm data` command: there is no data source to refresh.
 
 ## Hard rules
 
-- **Desktop only.** No mobile or touch layout work.
-- **The page never scrolls.** Root element is `h-dvh overflow-hidden`.
-- **Static hosting only.** No API keys, no environment variables, no server functions.
-- **No runtime Overpass calls.** `src/data/places.geojson` is committed.
-- **Closed category table.** Unknown OSM tags are dropped at fetch time, never rendered. The
-  eleven categories are education, food, market, shop, park, sport, worship, finance, health,
-  community and entertainment. Only `park` and `sport` have generic labels (`Park` and `Pitch`).
-  Only features with an OSM `name` or a category `genericLabel` are kept; everything else is
-  dropped at fetch time.
-- **Flat buildings.** Buildings are not drawn at rest. Hovering a place dot fills its footprint
-  with the category colour at 35 % opacity and draws a thin outline; there are no fill-extrusion
-  layers.
-- **No controls card.** The bottom-left category legend is the only controls panel.
-- **One camera: the overview.** No mode switch, no first-person view, no pointer lock.
-- **Camera limits.** Zoom 12–19.5, pitch 0–60°. Pan is unrestricted; `maxBounds` is not set.
-- **Inverted rotation.** Right-drag or Ctrl-drag turns the map opposite to MapLibre's default at
-  half sensitivity (0.4°/px); vertical drag keeps native tilt.
-- **Fixed palette.** sky `#5aa9e6`, coral `#ef6f6c`, amber `#f2b134`, violet `#9b7ede`,
-  lime `#8bc34a`, teal `#2ec4b6`, pink `#e56b9f`, bone `#e8e2d6`, orange `#f08a3c`,
-  slate `#6b7a8f`.
-- **No user text input.** All labels come from committed data and render as React text.
+- **Desktop only.** No mobile or touch layout work, no coarse-pointer branches.
+- **The page never scrolls.** Shell root stays `h-dvh overflow-hidden`; the canvas fills it.
+- **Static hosting only.** No API keys, environment variables or server functions.
+- **No external assets.** No downloaded 3D models, image textures, fonts beyond the bundled Inter
+  package, tiles or runtime network calls. Every mesh and texture is authored in code.
+- **Deterministic layout.** `buildCity()` and the props table are fixed; residential houses use
+  `mulberry32` with seed `20261128`; cars are a pure function of elapsed time, speed and phase.
+- **Closed landmark type table.** `LandmarkType` in `src/city/types.ts` has exactly nine values:
+  education, health, safety, shopping, food, leisure, transport, sport and park. Labels and accent
+  colours live in `src/city/palette.ts`. Do not invent ad-hoc types or categories.
+- **Fixed palette.** `PALETTE` in `src/city/palette.ts` is the source of truth: sky `#5aa9e6`,
+  horizon/fog `#d8ecf8`, sun `#fff3da`, asphalt `#3c4149`, sidewalk `#cfc9bd`, kerb `#e5e0d5`,
+  road marking `#f4f1e8`, wall `#f2ede2`, wall shade `#e2d9c8`, glass `#7fb6d9`, flat roof
+  `#d9d3c6`, terracotta `#c26b4d`, grass `#6fae5a`, park lawn `#5aa05a`, sand `#e8d2a6`, water
+  shallow `#39b7c4`, water deep `#1f7f9c`, foam `#f3fbfc`, plus the type accents (education
+  violet, health coral, safety slate, shopping amber, food orange, leisure pink, transport teal,
+  sport lime, park green). UI chrome tokens are in `src/theme.ts`.
+- **One camera: the overview.** No mode switch, first-person view or pointer lock. The sky is the
+  CSS gradient behind a transparent canvas; no skybox geometry.
+- **Camera values.** Initial target `(0, 0, 0)`, azimuth `0`, polar `42°`, distance `600`,
+  `fov 45`; polar `8–60°`, distance `140–900`, target `x ∈ [-320, 320]`, `z ∈ [-260, 320]`,
+  `y = 0`. Left-drag pans, wheel multiplies distance by `exp(deltaY · 0.001)`, right-drag or
+  Ctrl-drag rotates at `-0.4°/px` horizontally (inverted) and `+0.5°/px` vertically. Damping is
+  applied in `CameraRig.tsx`; math and clamps live in `camera.ts`.
+- **Always-on landmark outlines and labels.** No legend, no click-to-select, no selection dialog,
+  no search and no user text input. All names come from `buildCity()` and render as React text.
+- **TypeScript strict.** No `any` in new code.
 
 ## Architecture
 
 | Path | Responsibility |
 | --- | --- |
-| `src/categories.ts` | Tag → category table, colours, fill/outline style. Single source of truth. |
-| `src/data/` | Committed `campus.json` and `places.geojson`. |
-| `scripts/fetch-places.ts` | One-off Overpass pull and transform. Pure `transformOverpass` is tested. |
-| `src/map/` | Map creation, style sanitising, layers, map options. |
-| `src/camera/` | Inverted drag-rotation handler only. |
-| `src/places/` | Place description for the hover tooltip. |
-| `src/ui/` | Landing overlays. |
-| `src/store.ts` | Zustand app store: hover, category visibility, map status. |
+| `src/city/types.ts` | `Vec2`, `Vec3`, `Rect`, `Landmark`, `Block`, `Road`, `Coast`, `CityModel`; closed type union. |
+| `src/city/palette.ts` | Palette, landmark type labels and accent colours. Single source of truth for colour. |
+| `src/city/layout.ts` | Pure grid, roads, 13 landmark specs and coast/district data; `buildCity()`. |
+| `src/city/residential.ts` | Seeded `mulberry32` house generator for the three residential bands. |
+| `src/city/props.ts` | Deterministic palms, jacarandas, street trees, lamps, benches and beach props. |
+| `src/city/traffic.ts` | Lane loops, car speeds/phases and the pure `carPose(t)`. |
+| `src/city/coast.ts` | Pure `shoreY(z)` ramp: promenade `y = 0`, beach down to `-0.8`, seabed `-0.9`. |
+| `src/scene/CityCanvas.tsx` | WebGL probe, `<Canvas>` (DPR `[1, 2]`, fov 45), scene tree and status. |
+| `src/scene/City.tsx` | Ground plane, instanced roads, markings and sidewalks; park, fountain, field and goals. |
+| `src/scene/Landmarks.tsx` | Masses, signage, `EdgesGeometry` outlines, raycast hover and ground ring. |
+| `src/scene/Residential.tsx` | Instanced house bodies and hip roofs. |
+| `src/scene/Props.tsx` | Instanced palms/trees/props/umbrellas, clock-driven cars and static buses. |
+| `src/scene/Coast.tsx` | Promenade and railing, sloped sand plane and one animated ocean shader. |
+| `src/scene/Lights.tsx` | Hemisphere light, warm shadow-casting sun (2048 map), fog. |
+| `src/scene/Labels.tsx` | DOM label layer; per-frame projection, declutter and opacity writes. |
+| `src/scene/labelBridge.ts` | Imperative channel carrying camera, viewport and anchors to labels. |
+| `src/scene/labelLayout.ts` | Pure priority-sorted declutter: two 24 px nudges, then fade. |
+| `src/scene/CameraRig.tsx` | Pointer/wheel handlers, damping and per-frame camera writes. |
+| `src/scene/camera.ts` | Pure orbit math: `cameraPosition`, `rotate`, `pan`, `zoom`, clamps. |
+| `src/scene/projection.ts` | Pure world → screen projection with a behind-camera visibility test. |
+| `src/scene/pick.ts` | Pure nearest-landmark id from raycast intersections. |
+| `src/scene/useReducedMotion.ts` | `prefers-reduced-motion` subscription. |
+| `src/scene/webgl.ts` | WebGL availability probe used before mounting `<Canvas>`. |
+| `src/scene/textures.ts` | Procedural facade `CanvasTexture`, cloned per repeat. |
+| `src/ui/TitleChip.tsx` | Non-interactive "Carabayork" chip, top-left. |
+| `src/ui/Tooltip.tsx` | Top-centre name/type tooltip driven by `hoveredId`. |
+| `src/ui/LoadingOverlay.tsx` | Loading state shown until `onCreated`. |
+| `src/ui/ErrorOverlay.tsx` | WebGL/renderer failure message with a Retry callback. |
+| `src/App.tsx` | Full-viewport shell and overlay composition. |
+| `src/store.ts` | Zustand store: `sceneStatus`, `sceneError`, `hoveredId`. |
+| `src/theme.ts`, `src/index.css` | UI tokens, sky gradient, reduced-motion and reduced-transparency rules. |
+| `docs/superpowers/` | Design spec and implementation plan; update docs when behaviour changes. |
 
-Pure logic lives apart from MapLibre calls so it can be unit tested in jsdom.
+Pure logic lives in `src/city` and the `.ts` helpers under `src/scene` so it can be unit tested in
+jsdom. Scene composition and interaction glue live in `.tsx` files.
 
 ## Gotchas
 
-- **WebGL cannot run in jsdom.** Test the maths and the reducers; verify rendering and camera
-  feel by hand in a browser.
-- **Strip the basemap's own buildings and POIs.** OpenFreeMap Liberty ships `building*` and
-  `poi*` layers that would double up with ours.
-- **Rotation is a custom handler.** `dragRotate.disable()` is called and a canvas handler mirrors
-  MapLibre's centre-dependent bearing math, negates the bearing and scales it by 0.5. Tilt keeps
-  its native sign and clamps to `map.getMaxPitch()`.
-- **Heights are derived, not surveyed.** `building:levels × 3.2`, clamped 4–60 m. They are
-  informational only: footprints render on hover. Do not claim precision.
-- **No `Unnamed …` places.** The fetch drops any feature with neither a name nor a generic label.
+- **WebGL cannot run in jsdom.** Test the maths, reducers and components: layout, houses, props,
+  traffic, coast ramp, camera, projection, declutter, pick and store. Verify rendering, camera feel
+  and hover by hand in a real browser.
+- **Labels are DOM nodes**, not 3D text. `SceneBridge` publishes the live camera and canvas size
+  through `labelBridge`; `Labels.tsx` projects anchors in a `requestAnimationFrame` loop and mutates
+  transforms directly. No React state is written per frame. Colliding labels nudge up twice, then
+  fade via opacity while staying mounted, so every name remains in the DOM.
+- **Hover is a raycast** against meshes whose `userData.landmarkId` matches a landmark. Store writes
+  happen only when the id changes; the park uses an invisible footprint plane. `pickLandmark`
+  selects the nearest tagged hit.
+- **DPR is capped at 2** (`dpr={[1, 2]}`). Props are instanced; there is no post-processing and no
+  `drei`. Keep per-frame work in `useFrame` with mutated matrices/uniforms, not React state.
+- **Reduced motion freezes cars and water.** `usePrefersReducedMotion` makes traffic write pose at
+  `t = 0` once and stops the ocean's `uTime` accumulation; CSS also suppresses transitions under
+  `prefers-reduced-motion`.
+- **No WebGL means no canvas.** `webglAvailable()` gates `<Canvas>`; failure shows the error overlay,
+  whose Retry resets status and remounts the canvas via a key in `App.tsx`.
+- **The facade texture is generated in code** in `src/scene/textures.ts`; there are no image files.
+  Do not add downloaded assets or runtime fetches.
+- **Units:** 1 unit = 1 metre, `x` east, `z` south, `y` up; the ocean lies to the south (+z).
 
 ## Conventions
 
 - Small, focused modules. One responsibility per file.
-- Tailwind for layout; shared colour tokens in `src/theme.ts`.
+- Tailwind for layout; shared colour tokens in `src/city/palette.ts` and `src/theme.ts`.
 - Conventional Commits.
 - Before claiming a task is done: `pnpm typecheck && pnpm test && pnpm build`, plus the manual
-  browser check listed in that task.
+  browser checks listed in `README.md` for that task. Report manual checks as pending when no real
+  browser with WebGL is available.
