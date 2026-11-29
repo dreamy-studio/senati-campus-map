@@ -60,7 +60,7 @@
 - Consumes: nothing.
 - Produces: `PALETTE` with all KL Dusk tokens; `LANDMARK_TYPES` keyed by the same nine `LandmarkType` values.
 
-- [ ] **Step 1: Write the failing palette test**
+- [x] **Step 1: Write the failing palette test**
 
 Replace the current assertions in `src/city/palette.test.ts` with the approved values:
 
@@ -112,23 +112,23 @@ it('maps exactly nine landmark types to KL Dusk accents', () => {
 
 Keep the existing “does not expose the old terracotta token” assertion.
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `pnpm vitest run src/city/palette.test.ts`
 
 Expected: FAIL because the current palette still has the standard dark-basemap values.
 
-- [ ] **Step 3: Implement the palette in `src/city/palette.ts`**
+- [x] **Step 3: Implement the palette in `src/city/palette.ts`**
 
 Set every `PALETTE` token and the nine `LANDMARK_TYPES` accent colours to the values in Step 1. Do not add tokens, types or imports.
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `pnpm vitest run src/city/palette.test.ts`
 
 Expected: PASS with 4 tests.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/city/palette.ts src/city/palette.test.ts
@@ -147,7 +147,7 @@ git commit -m "feat(palette): adopt KL Dusk night colours"
 - Consumes: `PALETTE.sun` for the directional colour; `PALETTE.fog` is consumed by `Lights.tsx` and unchanged.
 - Produces: `SCENE_LIGHTING` with neutral hemisphere values and the approved intensities.
 
-- [ ] **Step 1: Write the failing lighting test**
+- [x] **Step 1: Write the failing lighting test**
 
 Replace `src/scene/lighting.test.ts` with:
 
@@ -159,32 +159,34 @@ it('uses neutral lighting so KL Dusk albedo reaches the screen', () => {
   expect(SCENE_LIGHTING).toEqual({
     hemisphereSky: '#f4f4f8',
     hemisphereGround: '#b9bdcb',
-    hemisphereIntensity: 1,
+    hemisphereIntensity: 1.47,
     sunColor: PALETTE.sun,
-    sunIntensity: 0.65,
+    sunIntensity: 0.96,
     fogNear: 1200,
     fogFar: 3000,
   })
 })
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+Final values: Task 4 raised `hemisphereIntensity` from its initial `1` to `1.47` and `sunIntensity` from `0.65` to `0.96` after live screenshot sampling showed ACES tone mapping and neutral-light gain still compressed the albedo. The committed test and `src/scene/lighting.ts` use these final values.
+
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `pnpm vitest run src/scene/lighting.test.ts`
 
 Expected: FAIL because lighting still derives from `PALETTE.horizon` and `PALETTE.asphalt` with intensity `0.55`.
 
-- [ ] **Step 3: Implement neutral lighting in `src/scene/lighting.ts`**
+- [x] **Step 3: Implement neutral lighting in `src/scene/lighting.ts`**
 
 Use the exact values from Step 1. Do not change `Lights.tsx`, add shadows, add a scene background or change fog range.
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `pnpm vitest run src/scene/lighting.test.ts`
 
 Expected: PASS with 1 test.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/scene/lighting.ts src/scene/lighting.test.ts
@@ -206,7 +208,7 @@ git commit -m "fix(lighting): stop darkening KL Dusk surfaces"
 - Consumes: nothing new.
 - Produces: `THEME` with KL Dusk tokens; label pill and hover-ring Tailwind classes.
 
-- [ ] **Step 1: Write the failing UI tests**
+- [x] **Step 1: Write the failing UI tests**
 
 Replace `src/theme.test.ts` with:
 
@@ -235,13 +237,13 @@ it('uses KL Dusk pill backgrounds', () => {
 })
 ```
 
-- [ ] **Step 2: Run the tests to verify they fail**
+- [x] **Step 2: Run the tests to verify they fail**
 
 Run: `pnpm vitest run src/theme.test.ts src/ui/labels.test.tsx`
 
 Expected: FAIL because the theme and label classes still use the old dark chrome.
 
-- [ ] **Step 3: Implement the UI changes**
+- [x] **Step 3: Implement the UI changes**
 
 Set `THEME` to the exact Step 1 values. In `src/index.css`, set `background-color` to `#30354e` and the gradient to `linear-gradient(#4a4656 0%, #30354e 100%)`; keep `color` as `#f2f3f7`. In `src/scene/Labels.tsx`, replace only the hard-coded colours:
 
@@ -252,13 +254,13 @@ Set `THEME` to the exact Step 1 values. In `src/index.css`, set `background-colo
 
 Do not change label layout, projection, declutter or hover logic.
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 Run: `pnpm vitest run src/theme.test.ts src/ui/labels.test.tsx`
 
 Expected: PASS with 4 tests.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/theme.ts src/theme.test.ts src/index.css src/scene/Labels.tsx src/ui/labels.test.tsx
@@ -279,7 +281,7 @@ git commit -m "feat(ui): align chrome and labels with KL Dusk"
 - Consumes: the completed palette, lighting and UI changes.
 - Produces: updated documentation and a recorded browser verdict.
 
-- [ ] **Step 1: Capture the live screenshot**
+- [x] **Step 1: Capture the live screenshot**
 
 If the Vite server is not already running, start it:
 
@@ -298,7 +300,7 @@ playwright cli screenshot --filename=/tmp/opencode/kl-dusk.png
 
 Expected: HTTP 200 and a screenshot at 1440 × 900.
 
-- [ ] **Step 2: Verify the screenshot is not near-black**
+- [x] **Step 2: Verify the screenshot is not near-black**
 
 Run:
 
@@ -316,25 +318,27 @@ for color, count in Counter(pixels).most_common(10):
 PY
 ```
 
-Expected: median roughly 55–85, no top-10 colour in the `rgb(0–10, 0–10, 0–15)` range, and visible blue-violet/plum/slate clusters near the reference values. If the result misses the range, tune only surface albedo values, update `PALETTE`, `src/city/palette.test.ts` and the spec table together, then rerun this step. Do not revert to dark light colours.
+Expected: median roughly 55–85, no top-10 colour in the `rgb(0–10, 0–10, 0–15)` range, and visible blue-violet/plum/slate clusters near the reference values. If the result misses the range, the written instruction was to tune only surface albedo values, update `PALETTE`, `src/city/palette.test.ts` and the spec table together, then rerun this step. Do not revert to dark light colours.
 
-- [ ] **Step 3: Verify the scene interactions in Playwright**
+Actual result: the first screenshot measured median 35.0. Root-cause investigation found R3F’s default ACES filmic curve and a further neutral-light gain loss, so the renderer set `flat` (`NoToneMapping`) and raised the neutral light intensities to `1.47` / `0.96`; the final screenshot measured median 63.3. The approved palette albedo tokens were left unchanged. Both rulings are recorded in `.superpowers/sdd/2026-11-29-kl-dusk-palette/progress.md` and the spec.
+
+- [x] **Step 3: Verify the scene interactions in Playwright**
 
 Run `playwright cli snapshot` and move the pointer over a landmark mass (not the DOM label, which is pointer-transparent). Confirm the 13 landmark names and district sign are present, the label ring is amber, the tooltip appears, the road hierarchy and coast are visible, and no console error appears.
 
 Expected: all interactions work; only known non-fatal warnings may appear.
 
-- [ ] **Step 4: Update documentation**
+- [x] **Step 4: Update documentation**
 
 In the spec, change `Status: proposed — awaiting approval` to `Status: approved and implemented`, and record the final measured median, p95 and dominant colours. In `AGENTS.md`, add the new spec to “Read first”, update the current-state sentence and replace the fixed dark palette table with the KL Dusk table from the spec. In `README.md`, replace the “Visual style” paragraph with a short KL Dusk description; keep the no-shadow and static-scene statements.
 
-- [ ] **Step 5: Run the full verification gate**
+- [x] **Step 5: Run the full verification gate**
 
 Run: `pnpm typecheck && pnpm test && pnpm build`
 
 Expected: TypeScript clean, all tests pass, production build succeeds. The existing `>500 kB` chunk warning is acceptable.
 
-- [ ] **Step 6: Stage the AGENTS.md token-table change without the local note**
+- [x] **Step 6: Stage the AGENTS.md token-table change without the local note**
 
 Before staging, preserve the exact trailing `## Debug: Playwright Issue (2026-11-28)` section, remove it temporarily from `AGENTS.md`, stage `AGENTS.md`, then restore it. Verify:
 
@@ -344,7 +348,7 @@ git diff -- AGENTS.md
 
 Expected: the only unstaged `AGENTS.md` change is the user-authored Playwright note.
 
-- [ ] **Step 7: Commit documentation and final tuning**
+- [x] **Step 7: Commit documentation and final tuning**
 
 ```bash
 git add docs/superpowers/specs/2026-11-29-kl-dusk-palette-design.md AGENTS.md README.md
@@ -353,8 +357,19 @@ git commit -m "docs: record the KL Dusk basemap result"
 
 If Step 2 required albedo tuning, include `src/city/palette.ts` and `src/city/palette.test.ts` in the commit and use `fix(palette): tune KL Dusk browser rendering` instead.
 
-- [ ] **Step 8: Confirm the final git state**
+- [x] **Step 8: Confirm the final git state**
 
 Run: `git status --porcelain`
 
 Expected: `AGENTS.md` is the only tracked modified file; untracked project-local items remain untouched.
+
+---
+
+## Post-review follow-up
+
+The whole-branch review found two Minor gaps after all four tasks were complete:
+
+1. `src/ui/TitleChip.tsx` and `src/ui/ErrorOverlay.tsx` still used pre-rewrite near-black classes while `README.md` described all UI chrome as KL Dusk. Both now use the KL Dusk panel, border and text tokens, pinned by new assertions in `src/App.test.tsx`.
+2. This task record still showed the original Task 2 intensities and unchecked boxes. It now carries the final `1.47` / `0.96` values, checked boxes, and the Task 4 tuning ruling.
+
+`README.md`’s `src/scene/lighting.ts` row was corrected to “Neutral light intensities and wide fog range”. No functional behaviour changed in the follow-up.

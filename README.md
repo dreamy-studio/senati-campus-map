@@ -101,7 +101,7 @@ There is no data-fetch command: the town is defined in source code. Run
 | `src/scene/Props.tsx` | Instanced palms, trees, lamps and benches. |
 | `src/scene/Coast.tsx` | Promenade, railing, sand ramp and a flat ocean with a shoreline strip. |
 | `src/scene/Lights.tsx` | Neutral hemisphere light, clear directional sun and fog; no shadows. |
-| `src/scene/lighting.ts` | Palette-derived light intensities and wide fog range. |
+| `src/scene/lighting.ts` | Neutral light intensities and wide fog range. |
 | `src/scene/Labels.tsx` | DOM label layer projected from the live camera. |
 | `src/scene/labelBridge.ts` | Imperative camera/size bridge between the render loop and labels. |
 | `src/scene/labelLayout.ts` | Pure priority-based label decluttering. |

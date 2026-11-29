@@ -24,11 +24,11 @@ export function ErrorOverlay({ onRetry }: ErrorOverlayProps) {
   return (
     <div
       data-testid="error-overlay"
-      className="absolute inset-0 z-50 flex items-center justify-center bg-[#0a0e12]/95 p-6 reduce-blur"
+      className="absolute inset-0 z-50 flex items-center justify-center bg-[#30354e]/95 p-6 reduce-blur"
       role="alert"
     >
-      <div className="w-full max-w-md rounded-xl border border-[#2a323b] bg-[#10151b] p-6 text-center shadow-2xl">
-        <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-[#dce4ec]">
+      <div className="w-full max-w-md rounded-xl border border-[#6d6a78] bg-[#30354e] p-6 text-center shadow-2xl">
+        <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-[#f2f3f7]">
           <svg
             className="h-6 w-6"
             fill="none"
@@ -45,8 +45,8 @@ export function ErrorOverlay({ onRetry }: ErrorOverlayProps) {
           </svg>
         </div>
 
-        <h2 className="mb-1.5 text-lg font-semibold text-[#dce4ec]">3D view unavailable</h2>
-        <p className="mb-6 text-sm text-[#8d99a6]">
+        <h2 className="mb-1.5 text-lg font-semibold text-[#f2f3f7]">3D view unavailable</h2>
+        <p className="mb-6 text-sm text-[#b8becb]">
           {sceneError || 'Your browser could not start the 3D view.'}
         </p>
 
