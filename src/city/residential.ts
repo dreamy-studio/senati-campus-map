@@ -34,6 +34,18 @@ function lotAt(interior: Rect, column: number, row: number): Rect {
   }
 }
 
+function rotateLot(lot: Rect, block: { rect: Rect; rotation: number }): Rect {
+  const dx = lot.x - block.rect.x
+  const dz = lot.z - block.rect.z
+  const cosine = Math.cos(block.rotation)
+  const sine = Math.sin(block.rotation)
+  return {
+    ...lot,
+    x: block.rect.x + dx * cosine - dz * sine,
+    z: block.rect.z + dx * sine + dz * cosine,
+  }
+}
+
 /** Four seeded low-rise houses in every residential-zone block. */
 export function buildHouses(seed: number = DEFAULT_SEED): House[] {
   const city: CityModel = buildCity()
@@ -52,13 +64,16 @@ export function buildHouses(seed: number = DEFAULT_SEED): House[] {
 
     for (let row = 0; row < 2; row += 1) {
       for (let column = 0; column < 2; column += 1) {
-        const lot = lotAt(interior, column, row)
+        const lot = rotateLot(lotAt(interior, column, row), block)
         const width = 10 + random() * (MAX_WIDTH - 10)
         const depth = 8 + random() * (MAX_DEPTH - 8)
         const height = 5 + random() * 4
-        const rotation = random() < 0.5 ? 0 : Math.PI / 2
-        const halfX = rotation === 0 ? width / 2 : depth / 2
-        const halfZ = rotation === 0 ? depth / 2 : width / 2
+        const orientation = random() < 0.5 ? 0 : Math.PI / 2
+        const rotation = block.rotation + orientation
+        const cosine = Math.abs(Math.cos(rotation))
+        const sine = Math.abs(Math.sin(rotation))
+        const halfX = (width * cosine + depth * sine) / 2
+        const halfZ = (width * sine + depth * cosine) / 2
         const limitX = lot.width / 2 - halfX
         const limitZ = lot.depth / 2 - halfZ
 

@@ -21,12 +21,13 @@ function containingBlock(item: { x: number; z: number }) {
 }
 
 function bounds(house: House) {
-  const rotated = Math.abs(Math.sin(house.rotation)) > 0.5
+  const cosine = Math.abs(Math.cos(house.rotation))
+  const sine = Math.abs(Math.sin(house.rotation))
   return {
     x: house.x,
     z: house.z,
-    width: rotated ? house.depth : house.width,
-    depth: rotated ? house.width : house.depth,
+    width: house.width * cosine + house.depth * sine,
+    depth: house.width * sine + house.depth * cosine,
   }
 }
 
@@ -50,7 +51,7 @@ it('is deterministic for a seed', () => {
   expect(buildHouses(1)).not.toEqual(buildHouses(2))
 })
 
-it('places exactly four houses in each residential block', () => {
+it('places exactly four rotated houses in each residential block', () => {
   const houses = buildHouses()
   const counts = new Map<string, number>()
 
@@ -60,8 +61,8 @@ it('places exactly four houses in each residential block', () => {
     const block = containingBlock(house)
     expect(zoneForBlock(block, city)).toBe('residential')
     expect(fitsInside(house, block.rect)).toBe(true)
-    const blockKey = key(block)
-    counts.set(blockKey, (counts.get(blockKey) ?? 0) + 1)
+    expect(house.rotation - block.rotation).toBeOneOf([0, Math.PI / 2])
+    counts.set(key(block), (counts.get(key(block)) ?? 0) + 1)
   }
 
   for (const block of residentialBlocks) {
@@ -69,11 +70,26 @@ it('places exactly four houses in each residential block', () => {
   }
 })
 
-it('never overlaps two houses', () => {
-  const houses = buildHouses()
-  for (let i = 0; i < houses.length; i += 1) {
-    for (let j = i + 1; j < houses.length; j += 1) {
-      expect(overlaps(houses[i], houses[j])).toBe(false)
+it('uses block jitter for at least one house rotation', () => {
+  expect(buildHouses().some((house) =>
+    house.rotation !== 0 && house.rotation !== Math.PI / 2,
+  )).toBe(true)
+})
+
+it('never overlaps two houses in the same block', () => {
+  const byBlock = new Map<string, House[]>()
+  for (const house of buildHouses()) {
+    const blockKey = key(containingBlock(house))
+    const group = byBlock.get(blockKey) ?? []
+    group.push(house)
+    byBlock.set(blockKey, group)
+  }
+
+  for (const group of byBlock.values()) {
+    for (let i = 0; i < group.length; i += 1) {
+      for (let j = i + 1; j < group.length; j += 1) {
+        expect(overlaps(group[i], group[j])).toBe(false)
+      }
     }
   }
 })

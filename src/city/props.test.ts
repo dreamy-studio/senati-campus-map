@@ -1,11 +1,16 @@
 import { buildFabric } from './fabric'
+import { buildCity } from './layout'
 import { buildStreetProps, buildTrees } from './props'
 
 it('lines the promenade with palms and puts jacarandas in the park', () => {
   const trees = buildTrees()
   expect(trees.filter((t) => t.variant === 'palm').length).toBeGreaterThanOrEqual(40)
   expect(trees.filter((t) => t.variant === 'jacaranda').length).toBeGreaterThanOrEqual(4)
-  expect(trees.every((t) => t.x >= -720 && t.x <= 720)).toBe(true)
+  const promenade = buildCity().promenade
+  expect(trees.every((t) =>
+    t.x >= promenade.x - promenade.width / 2
+    && t.x <= promenade.x + promenade.width / 2,
+  )).toBe(true)
 })
 
 it('places lamps and benches along the promenade', () => {

@@ -6,11 +6,12 @@ import { isOuterBlock, zoneForBlock } from './zoning'
 export type FabricBuildingKind = 'low' | 'mid' | 'tower'
 
 export interface FabricBuilding extends Rect {
+  rotation: number
   height: number
   kind: FabricBuildingKind
 }
 
-export type GreenPatch = Rect
+export type GreenPatch = Rect & { rotation: number }
 
 export interface Fabric {
   buildings: FabricBuilding[]
@@ -59,6 +60,19 @@ function lotAt(interior: Rect, grid: LotGrid, column: number, row: number): Rect
   }
 }
 
+function rotateLot(lot: Rect, block: { rect: Rect; rotation: number }): Rect & { rotation: number } {
+  const dx = lot.x - block.rect.x
+  const dz = lot.z - block.rect.z
+  const cosine = Math.cos(block.rotation)
+  const sine = Math.sin(block.rotation)
+  return {
+    ...lot,
+    x: block.rect.x + dx * cosine - dz * sine,
+    z: block.rect.z + dx * sine + dz * cosine,
+    rotation: block.rotation,
+  }
+}
+
 /** Deterministic infill for the mixed blocks of the wider city. */
 export function buildFabric(seed: number = DEFAULT_SEED): Fabric {
   const city: CityModel = buildCity()
@@ -81,7 +95,7 @@ export function buildFabric(seed: number = DEFAULT_SEED): Fabric {
 
     for (let row = 0; row < grid.rows; row += 1) {
       for (let column = 0; column < grid.columns; column += 1) {
-        const lot = lotAt(interior, grid, column, row)
+        const lot = rotateLot(lotAt(interior, grid, column, row), block)
         if (lotIndex === greenLot) {
           greens.push(lot)
           lotIndex += 1
@@ -96,6 +110,7 @@ export function buildFabric(seed: number = DEFAULT_SEED): Fabric {
           z: lot.z,
           width: lot.width * fill,
           depth: lot.depth * fill,
+          rotation: lot.rotation,
           height: heightFor(kind, random),
           kind,
         })

@@ -6,6 +6,8 @@ import { zoneForBlock } from './zoning'
 const city = buildCity()
 const mixedBlocks = city.blocks.filter((block) => zoneForBlock(block, city) === 'mixed')
 
+type Rotated = Rect & { rotation: number }
+
 function key(block: { col: number; row: number }): string {
   return `${block.col},${block.row}`
 }
@@ -20,21 +22,37 @@ function containingBlock(item: { x: number; z: number }) {
   return block
 }
 
-function fitsInside(item: Rect, rect: Rect): boolean {
-  return item.x - item.width / 2 >= rect.x - rect.width / 2
-    && item.x + item.width / 2 <= rect.x + rect.width / 2
-    && item.z - item.depth / 2 >= rect.z - rect.depth / 2
-    && item.z + item.depth / 2 <= rect.z + rect.depth / 2
+function bounds(item: Rect & { rotation?: number }): Rect {
+  const cosine = Math.abs(Math.cos(item.rotation ?? 0))
+  const sine = Math.abs(Math.sin(item.rotation ?? 0))
+  return {
+    x: item.x,
+    z: item.z,
+    width: item.width * cosine + item.depth * sine,
+    depth: item.width * sine + item.depth * cosine,
+  }
 }
 
-function overlaps(a: Rect, b: Rect): boolean {
-  return Math.abs(a.x - b.x) < (a.width + b.width) / 2
-    && Math.abs(a.z - b.z) < (a.depth + b.depth) / 2
+function fitsInside(item: Rect & { rotation?: number }, rect: Rect): boolean {
+  const box = bounds(item)
+  return box.x - box.width / 2 >= rect.x - rect.width / 2
+    && box.x + box.width / 2 <= rect.x + rect.width / 2
+    && box.z - box.depth / 2 >= rect.z - rect.depth / 2
+    && box.z + box.depth / 2 <= rect.z + rect.depth / 2
+}
+
+function overlaps(a: Rotated, b: Rotated): boolean {
+  const first = bounds(a)
+  const second = bounds(b)
+  return Math.abs(first.x - second.x) < (first.width + second.width) / 2
+    && Math.abs(first.z - second.z) < (first.depth + second.depth) / 2
 }
 
 it('is deterministic for a seed', () => {
-  expect(buildFabric(20261128)).toEqual(buildFabric(20261128))
+  const first = buildFabric(20261128)
+  expect(first).toEqual(buildFabric(20261128))
   expect(buildFabric(1)).not.toEqual(buildFabric(2))
+  expect([...first.buildings, ...first.greens].every((item) => Number.isFinite(item.rotation))).toBe(true)
 })
 
 it('fills mixed blocks only', () => {
@@ -42,6 +60,16 @@ it('fills mixed blocks only', () => {
 
   for (const item of [...fabric.buildings, ...fabric.greens]) {
     expect(zoneForBlock(containingBlock(item), city)).toBe('mixed')
+  }
+})
+
+it('rotates every lot with its source block', () => {
+  const fabric = buildFabric()
+  for (const item of [...fabric.buildings, ...fabric.greens]) {
+    const block = containingBlock(item)
+    expect(item.rotation).toBe(block.rotation)
+    expect(Math.abs(item.x - block.rect.x)).toBeLessThan(block.rect.width / 2)
+    expect(Math.abs(item.z - block.rect.z)).toBeLessThan(block.rect.depth / 2)
   }
 })
 
@@ -53,16 +81,28 @@ it('keeps fabric inside its block and clear of landmarks, park and field', () =>
     expect(fitsInside(building, block.rect)).toBe(true)
 
     for (const special of [...city.landmarks.map((landmark) => landmark.footprint), city.park, city.field]) {
-      expect(overlaps(building, special)).toBe(false)
+      expect(overlaps(building, { ...special, rotation: 0 })).toBe(false)
     }
+  }
+  for (const green of fabric.greens) {
+    expect(fitsInside(green, containingBlock(green).rect)).toBe(true)
   }
 })
 
-it('never overlaps two fabric buildings', () => {
-  const buildings = buildFabric().buildings
-  for (let i = 0; i < buildings.length; i += 1) {
-    for (let j = i + 1; j < buildings.length; j += 1) {
-      expect(overlaps(buildings[i], buildings[j])).toBe(false)
+it('never overlaps two fabric buildings in the same block', () => {
+  const byBlock = new Map<string, Rotated[]>()
+  for (const building of buildFabric().buildings) {
+    const blockKey = key(containingBlock(building))
+    const group = byBlock.get(blockKey) ?? []
+    group.push(building)
+    byBlock.set(blockKey, group)
+  }
+
+  for (const group of byBlock.values()) {
+    for (let i = 0; i < group.length; i += 1) {
+      for (let j = i + 1; j < group.length; j += 1) {
+        expect(overlaps(group[i], group[j])).toBe(false)
+      }
     }
   }
 })

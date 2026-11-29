@@ -21,6 +21,7 @@ function InstancedSlabs({ slabs, color }: InstancedSlabsProps) {
     const dummy = new Object3D()
     slabs.forEach((slab, index) => {
       dummy.position.set(...slab.position)
+      dummy.rotation.set(0, slab.rotation ?? 0, 0)
       dummy.scale.set(...slab.scale)
       dummy.updateMatrix()
       mesh.setMatrixAt(index, dummy.matrix)
@@ -45,6 +46,7 @@ const city = buildCity()
 const FABRIC_GREENS: readonly RoadSlab[] = buildFabric().greens.map((green) => ({
   position: [green.x, 0.13, green.z],
   scale: [green.width, 0.02, green.depth],
+  rotation: green.rotation,
 }))
 
 const SIDEWALKS: readonly RoadSlab[] = city.blocks.map(({ rect }) => ({

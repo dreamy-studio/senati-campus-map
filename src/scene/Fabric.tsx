@@ -33,20 +33,27 @@ function writeMatrices(
 
 const placeBody: Placer = (dummy, building) => {
   dummy.position.set(building.x, building.height / 2, building.z)
+  dummy.rotation.set(0, building.rotation, 0)
   dummy.scale.set(building.width, building.height, building.depth)
 }
 
 const placeRoof: Placer = (dummy, building) => {
   dummy.position.set(building.x, building.height + 0.2, building.z)
+  dummy.rotation.set(0, building.rotation, 0)
   dummy.scale.set(building.width * 0.98, 0.4, building.depth * 0.98)
 }
 
 const placeRoofUnit: Placer = (dummy, building) => {
+  const cosine = Math.cos(building.rotation)
+  const sine = Math.sin(building.rotation)
+  const offsetX = building.width * 0.18
+  const offsetZ = -building.depth * 0.18
   dummy.position.set(
-    building.x + building.width * 0.18,
+    building.x + offsetX * cosine - offsetZ * sine,
     building.height + 1.4,
-    building.z - building.depth * 0.18,
+    building.z + offsetX * sine + offsetZ * cosine,
   )
+  dummy.rotation.set(0, building.rotation, 0)
   dummy.scale.set(building.width * 0.28, 2, building.depth * 0.28)
 }
 
