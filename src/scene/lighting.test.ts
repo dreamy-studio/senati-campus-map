@@ -1,13 +1,13 @@
 import { PALETTE } from '../city/palette'
 import { SCENE_LIGHTING } from './lighting'
 
-it('uses soft, palette-derived lighting for the larger flat map', () => {
+it('uses neutral lighting so KL Dusk albedo reaches the screen', () => {
   expect(SCENE_LIGHTING).toEqual({
-    hemisphereSky: PALETTE.horizon,
-    hemisphereGround: PALETTE.asphalt,
+    hemisphereSky: '#f4f4f8',
+    hemisphereGround: '#b9bdcb',
     hemisphereIntensity: 1,
     sunColor: PALETTE.sun,
-    sunIntensity: 0.55,
+    sunIntensity: 0.65,
     fogNear: 1200,
     fogFar: 3000,
   })
