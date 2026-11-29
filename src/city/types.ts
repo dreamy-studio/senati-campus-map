@@ -22,6 +22,7 @@ export interface Block {
   col: number
   row: number
   rect: Rect
+  rotation: number
 }
 
 export interface Road {

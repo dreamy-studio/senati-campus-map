@@ -1,8 +1,9 @@
+import { mulberry32 } from './random'
 import type { Block, CityModel, Landmark, LandmarkType, Rect, Road } from './types'
 
-const MIN_COL = -4
-const MAX_COL = 8
-const MIN_ROW = -5
+const MIN_COL = -12
+const MAX_COL = 16
+const MIN_ROW = -13
 const MAX_ROW = 3
 
 export const GRID = {
@@ -71,11 +72,39 @@ export function blockRect(col: number, row: number): Rect {
   }
 }
 
+const ANCHORED_CELLS = new Set([
+  ...LANDMARKS.map((landmark) => `${landmark.col},${landmark.row}`),
+  '2,1',
+  '4,2',
+])
+const SOUTH_BLOCK_LIMIT = 167
+
 function buildBlocks(): Block[] {
   const blocks: Block[] = []
   for (let row = MIN_ROW; row <= MAX_ROW; row += 1) {
     for (let col = MIN_COL; col <= MAX_COL; col += 1) {
-      blocks.push({ col, row, rect: blockRect(col, row) })
+      const base = blockRect(col, row)
+      if (ANCHORED_CELLS.has(`${col},${row}`)) {
+        blocks.push({ col, row, rect: base, rotation: 0 })
+        continue
+      }
+
+      const random = mulberry32(20261128 ^ ((col + 16) << 8) ^ (row + 16))
+      const dx = (random() * 2 - 1) * 3
+      const dz = (random() * 2 - 1) * 3
+      const width = base.width * (0.72 + random() * 0.18)
+      const depth = base.depth * (0.72 + random() * 0.18)
+      blocks.push({
+        col,
+        row,
+        rect: {
+          x: base.x + dx,
+          z: Math.min(base.z + dz, SOUTH_BLOCK_LIMIT - depth / 2),
+          width,
+          depth,
+        },
+        rotation: (random() * 2 - 1) * 0.05,
+      })
     }
   }
   return blocks
@@ -141,7 +170,7 @@ export function buildCity(): CityModel {
     field: blockRect(4, 2),
     promenade: { x: 0, z: 195, width: CITY_BOUNDS.width, depth: 20 },
     beach: { x: 0, z: 225, width: CITY_BOUNDS.width, depth: 40 },
-    ocean: { x: 0, z: 922.5, width: 1600, depth: 1355 },
+    ocean: { x: 0, z: 922.5, width: CITY_BOUNDS.width + 200, depth: 1355 },
     coast: {
       promenadeY: 0,
       beachY: -0.8,

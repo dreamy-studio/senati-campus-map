@@ -51,59 +51,98 @@ it('never overlaps two footprints', () => {
   }
 })
 
-it('spans a 13 by 9 grid with 24 roads around the unchanged core', () => {
+it('spans a 29 by 17 grid around the unchanged core', () => {
   const city = buildCity()
   expect(GRID).toMatchObject({
-    minCol: -4,
-    maxCol: 8,
-    minRow: -5,
+    minCol: -12,
+    maxCol: 16,
+    minRow: -13,
     maxRow: 3,
-    cols: 13,
-    rows: 9,
+    cols: 29,
+    rows: 17,
     blockWidth: 90,
     blockDepth: 70,
     streetWidth: 18,
   })
-  expect(city.blocks).toHaveLength(117)
-  expect(city.bounds).toEqual({ x: 0, z: -220, width: 1422, depth: 810 })
-  expect(city.roads).toHaveLength(24)
-  expect(city.roads.filter((r) => r.axis === 'z').map((r) => r.center)).toEqual([
-    -702, -594, -486, -378, -270, -162, -54, 54, 162, 270, 378, 486, 594, 702,
-  ])
-  expect(city.roads.filter((r) => r.axis === 'x').map((r) => r.center)).toEqual([
-    -616, -528, -440, -352, -264, -176, -88, 0, 88, 176,
-  ])
+  expect(city.blocks).toHaveLength(493)
+  expect(city.bounds).toEqual({ x: 0, z: -572, width: 3150, depth: 1514 })
   expect(blockRect(0, 0)).toEqual({ x: -216, z: -132, width: 90, depth: 70 })
-  expect(blockRect(-4, -5)).toEqual({ x: -648, z: -572, width: 90, depth: 70 })
-  expect(blockRect(8, 3)).toEqual({ x: 648, z: 132, width: 90, depth: 70 })
+  expect(blockRect(2, 1)).toEqual({ x: 0, z: -44, width: 90, depth: 70 })
+  expect(blockRect(4, 2)).toEqual({ x: 216, z: 44, width: 90, depth: 70 })
+  expect(city.promenade.width).toBe(3150)
+  expect(city.beach.width).toBe(3150)
+  expect(city.ocean.width).toBe(3350)
 })
 
-it('classes every third street as arterial and keeps roads inside the bounds', () => {
+it('keeps every block inside the expanded bounds', () => {
   const city = buildCity()
-  expect(city.roads.filter((r) => r.kind === 'arterial')).toHaveLength(9)
-  expect(city.roads.filter((r) => r.kind === 'local')).toHaveLength(15)
+  const west = city.bounds.x - city.bounds.width / 2
+  const east = city.bounds.x + city.bounds.width / 2
+  const north = city.bounds.z - city.bounds.depth / 2
+  const south = city.bounds.z + city.bounds.depth / 2
 
-  const extents = city.roads.flatMap((road) => {
-    const half = road.width / 2
-    return road.axis === 'z'
-      ? [{ min: road.center - half, max: road.center + half }]
-      : [{ min: road.from, max: road.to }]
-  })
-  expect(Math.min(...extents.map((extent) => extent.min))).toBe(-711)
-  expect(Math.max(...extents.map((extent) => extent.max))).toBe(711)
+  for (const { rect } of city.blocks) {
+    expect(rect.x - rect.width / 2).toBeGreaterThanOrEqual(west)
+    expect(rect.x + rect.width / 2).toBeLessThanOrEqual(east)
+    expect(rect.z - rect.depth / 2).toBeGreaterThanOrEqual(north)
+    expect(rect.z + rect.depth / 2).toBeLessThanOrEqual(south)
+  }
+})
 
-  const horizontal = city.roads.filter((road) => road.axis === 'x')
-  expect(Math.min(...horizontal.map((road) => road.center - road.width / 2))).toBe(-625)
-  expect(Math.max(...horizontal.map((road) => road.center + road.width / 2))).toBe(185)
+it('never overlaps two block rectangles', () => {
+  const blocks = buildCity().blocks
+  for (let i = 0; i < blocks.length; i += 1) {
+    for (let j = i + 1; j < blocks.length; j += 1) {
+      const a = blocks[i].rect
+      const b = blocks[j].rect
+      const overlapX = Math.abs(a.x - b.x) < (a.width + b.width) / 2
+      const overlapZ = Math.abs(a.z - b.z) < (a.depth + b.depth) / 2
+      expect(overlapX && overlapZ).toBe(false)
+    }
+  }
+})
+
+it('keeps southern blocks clear of the promenade road', () => {
+  const southern = buildCity().blocks.filter((block) => block.row === 3)
+  expect(southern).toHaveLength(29)
+  for (const { rect } of southern) {
+    expect(rect.z + rect.depth / 2).toBeLessThanOrEqual(167)
+  }
+})
+
+it('jitter only non-anchored blocks and keep the landmark cells fixed', () => {
+  const city = buildCity()
+  const anchored = new Set(city.landmarks.map((landmark) => `${landmark.block.col},${landmark.block.row}`))
+  anchored.add('2,1')
+  anchored.add('4,2')
+
+  for (const block of city.blocks) {
+    const key = `${block.col},${block.row}`
+    if (anchored.has(key)) {
+      expect(block.rotation).toBe(0)
+      expect(block.rect).toEqual(blockRect(block.col, block.row))
+      continue
+    }
+    expect(block.rotation).toBeGreaterThanOrEqual(-0.05)
+    expect(block.rotation).toBeLessThanOrEqual(0.05)
+    expect(block.rect.width).toBeGreaterThanOrEqual(64.8 - 1e-9)
+    expect(block.rect.width).toBeLessThanOrEqual(81 + 1e-9)
+    expect(block.rect.depth).toBeGreaterThanOrEqual(50.4 - 1e-9)
+    expect(block.rect.depth).toBeLessThanOrEqual(63 + 1e-9)
+  }
+})
+
+it('builds the expanded city deterministically', () => {
+  expect(buildCity()).toEqual(buildCity())
 })
 
 it('lays out the park, field, coast and district label', () => {
   const city = buildCity()
   expect(city.park).toEqual({ x: 0, z: -44, width: 90, depth: 70 })
   expect(city.field).toEqual({ x: 216, z: 44, width: 90, depth: 70 })
-  expect(city.promenade).toEqual({ x: 0, z: 195, width: 1422, depth: 20 })
-  expect(city.beach).toEqual({ x: 0, z: 225, width: 1422, depth: 40 })
-  expect(city.ocean).toEqual({ x: 0, z: 922.5, width: 1600, depth: 1355 })
+  expect(city.promenade).toEqual({ x: 0, z: 195, width: 3150, depth: 20 })
+  expect(city.beach).toEqual({ x: 0, z: 225, width: 3150, depth: 40 })
+  expect(city.ocean).toEqual({ x: 0, z: 922.5, width: 3350, depth: 1355 })
   expect(city.coast).toEqual({
     promenadeY: 0,
     beachY: -0.8,
