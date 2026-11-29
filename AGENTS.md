@@ -11,15 +11,18 @@ pockets across the whole city; a central park, football field, promenade, beach 
 in place. Landmarks carry always-on outlines and DOM labels; hovering brightens one outline, adds a
 ground ring and shows a top-centre name/type tooltip.
 
-**Current state:** the expanded dark-basemap rewrite is complete — all 13 landmarks, road hierarchy,
-zoning, varied fabric, houses, props, coast and water are implemented and unit tested. Lighting is
-flat and shadow-free. The scene is static apart from camera interaction: there is no traffic, no
-beach play equipment and no water animation.
+**Current state:** the KL Dusk night-palette rewrite is complete — all 13 landmarks, road hierarchy,
+zoning, varied fabric, houses, props, coast and water are implemented and unit tested. The renderer
+uses `NoToneMapping` with raised neutral lights so the blue-violet palette reaches the screen; it
+remains flat and shadow-free. The scene is static apart from camera interaction: there is no traffic,
+no beach play equipment and no water animation.
 
 ## Read first
 
-- `docs/superpowers/specs/2026-11-28-expanded-dark-city-design.md` — current design source of truth.
-- `docs/superpowers/plans/2026-11-28-expanded-dark-city.md` — current implementation plan and task record.
+- `docs/superpowers/specs/2026-11-29-kl-dusk-palette-design.md` — current design source of truth.
+- `docs/superpowers/plans/2026-11-29-kl-dusk-palette.md` — current implementation plan and task record.
+- `docs/superpowers/specs/2026-11-28-expanded-dark-city-design.md` — previous expanded-city design, kept as history.
+- `docs/superpowers/plans/2026-11-28-expanded-dark-city.md` — previous expanded-city plan, kept as history.
 - `docs/superpowers/specs/2026-11-28-fake-city-3d-design.md` — original rewrite spec, kept as history.
 
 If a change contradicts the spec, stop and raise it rather than silently diverging.
@@ -58,28 +61,29 @@ There is no `pnpm data` command: there is no data source to refresh.
 - **Closed landmark type table.** `LandmarkType` in `src/city/types.ts` has exactly nine values:
   education, health, safety, shopping, food, leisure, transport, sport and park. Labels and accent
   colours live in `src/city/palette.ts`. Do not invent ad-hoc types or categories.
-- **Fixed dark palette.** `PALETTE` in `src/city/palette.ts` is the source of truth. Scene colours
-  follow the approved standard dark-basemap design:
+- **Fixed KL Dusk palette.** `PALETTE` in `src/city/palette.ts` is the source of truth. Scene colours
+  follow the approved blue-violet night design:
 
   | Token | Value | Token | Value |
   | --- | --- | --- | --- |
-  | `skyTop` | `#171d24` | `horizon` | `#12151b` |
-  | `fog` | `#12151b` | `sun` | `#e8edf5` |
-  | `asphalt` | `#2b3340` | `casing` | `#10151b` |
-  | `sidewalk` | `#202831` | `kerb` | `#3b4553` |
-  | `roadMarking` | `#8492a3` | `wall` | `#4a5664` |
-  | `wallShade` | `#39434f` | `glass` | `#33404d` |
-  | `flatRoof` | `#5b6674` | `residentialRoof` | `#46515e` |
-  | `grass` | `#18211d` | `parkLawn` | `#20302a` |
-  | `sand` | `#514a3d` | `waterShallow` | `#193142` |
-  | `waterDeep` | `#102333` | `foam` | `#35536a` |
+  | `skyTop` | `#4a4656` | `horizon` | `#30354e` |
+  | `fog` | `#30354e` | `sun` | `#f4f4f8` |
+  | `asphalt` | `#4c4654` | `casing` | `#22263a` |
+  | `sidewalk` | `#585c5f` | `kerb` | `#8d938f` |
+  | `roadMarking` | `#c8ccc8` | `wall` | `#585c5f` |
+  | `wallShade` | `#3f4053` | `glass` | `#3d5052` |
+  | `flatRoof` | `#8d938f` | `residentialRoof` | `#6f6a78` |
+  | `grass` | `#30354e` | `parkLawn` | `#3d5052` |
+  | `sand` | `#6c6255` | `waterShallow` | `#39556b` |
+  | `waterDeep` | `#243b52` | `foam` | `#6f9bb1` |
 
-  Landmark accents: education `#5aa9e6`, health `#ef6f6c`, safety `#9b7ede`, shopping `#f2b134`,
-  food `#f08c5b`, leisure `#e56b9f`, transport `#2ec4b6`, sport `#8bc34a`, park `#63b67d`,
-  community `#7aa7c7`. UI chrome tokens are in `src/theme.ts`.
+  Landmark accents: education `#5a8dd6`, health `#e2554a`, safety `#9070e0`, shopping `#f0c070`,
+  food `#e69a58`, leisure `#d76ea8`, transport `#49c2b2`, sport `#90d080`, park `#74c28a`,
+  community `#8fa6c4`. UI chrome tokens are in `src/theme.ts`.
 - **No shadows.** The canvas has no `shadows` flag and no mesh uses `castShadow` or
-  `receiveShadow`. `Lights.tsx` uses a soft hemisphere light and one low-intensity directional
-  light; `SCENE_LIGHTING` in `src/scene/lighting.ts` owns fog range and intensities.
+  `receiveShadow`. `CityCanvas.tsx` sets `flat` for `NoToneMapping`; `Lights.tsx` uses neutral
+  hemisphere light and one directional light, with intensities and fog range owned by
+  `SCENE_LIGHTING` in `src/scene/lighting.ts`.
 - **One camera: the overview.** No mode switch, first-person view or pointer lock. The sky is the
   CSS gradient behind a transparent canvas; no skybox geometry.
 - **Camera values.** Initial target `(0, 0, -180)`, azimuth `0`, polar `42°`, distance `1050`,
@@ -96,7 +100,7 @@ There is no `pnpm data` command: there is no data source to refresh.
 | Path | Responsibility |
 | --- | --- |
 | `src/city/types.ts` | `Vec2`, `Vec3`, `Rect`, `Landmark`, `Block`, `Road` with `kind`, `Coast`, `CityModel`; closed type union. |
-| `src/city/palette.ts` | Standard dark-basemap palette, landmark type labels and accent colours. |
+| `src/city/palette.ts` | KL Dusk night palette, landmark type labels and accent colours. |
 | `src/city/layout.ts` | Pure 13 × 9 grid, 24 classified roads, 13 landmark specs and coast/district data; `buildCity()`. |
 | `src/city/zoning.ts` | Pure `zoneForBlock()`: civic, park, residential pockets and mixed blocks. |
 | `src/city/residential.ts` | Seeded `mulberry32` generator: four houses per residential pocket. |
@@ -104,7 +108,7 @@ There is no `pnpm data` command: there is no data source to refresh.
 | `src/city/random.ts` | Shared `mulberry32(seed)` PRNG used by houses and fabric. |
 | `src/city/props.ts` | Deterministic palms, jacarandas, street trees, lamps and benches. |
 | `src/city/coast.ts` | Pure `shoreY(z)` ramp: promenade `y = 0`, beach down to `-0.8`, seabed `-0.9`. |
-| `src/scene/CityCanvas.tsx` | WebGL probe, `<Canvas>` (DPR `[1, 2]`, fov 45), scene tree and status. |
+| `src/scene/CityCanvas.tsx` | WebGL probe, `<Canvas>` (flat tone mapping, DPR `[1, 2]`, fov 45), scene tree and status. |
 | `src/scene/City.tsx` | Ground plane, instanced road hierarchy, sidewalks and pocket greens; park, fountain, field and goals. |
 | `src/scene/roadSlabs.ts` | Pure casing, surface, dash, tick and crossing-bar slab layout for map-style roads. |
 | `src/scene/fabricGroups.ts` | Pure grouping of fabric buildings by kind and their restrained body tones. |
@@ -114,8 +118,8 @@ There is no `pnpm data` command: there is no data source to refresh.
 | `src/scene/Residential.tsx` | Instanced house bodies and hip roofs. |
 | `src/scene/Props.tsx` | Instanced palms, trees, lamps and benches. |
 | `src/scene/Coast.tsx` | Promenade and railing, sloped sand plane and a flat ocean with a shoreline strip. |
-| `src/scene/Lights.tsx` | Soft hemisphere light, low-intensity neutral sun and fog; no shadows. |
-| `src/scene/lighting.ts` | Palette-derived light intensities and wide fog range. |
+| `src/scene/Lights.tsx` | Neutral hemisphere light, clear directional sun and fog; no shadows. |
+| `src/scene/lighting.ts` | Neutral light intensities and wide fog range. |
 | `src/scene/Labels.tsx` | DOM label layer; per-frame projection, declutter and opacity writes. |
 | `src/scene/labelBridge.ts` | Imperative channel carrying camera, viewport and anchors to labels. |
 | `src/scene/labelLayout.ts` | Pure priority-sorted declutter: two 24 px nudges, then fade. |

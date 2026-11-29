@@ -10,11 +10,11 @@ repository or generated in code at runtime; nothing is fetched at page load.
 
 ## Visual style
 
-Carabayork reads as a standard dark 2D basemap rendered with restrained 3D masses. The palette uses
-a readable charcoal background, slate asphalt with darker road casings, cool grey buildings, muted
-park green and deep teal water. Landmark outlines and label bars use brighter category accents;
-hover is the only strong colour moment. The CSS gradient, UI chrome, loading overlay and error
-overlay follow the same dark palette.
+Carabayork reads as a KL Dusk night basemap rendered with restrained 3D masses. The palette uses a
+blue-violet background, plum road surfaces with darker casings, cool slate buildings, muted green
+parks and deep blue water. Landmark outlines, label bars and the hover tooltip use brighter category
+accents; amber highlights the hovered landmark. The CSS gradient, UI chrome, loading overlay and
+error overlay follow the same palette, with `NoToneMapping` so the chosen colours reach the screen.
 
 The built-up area continues past the original core on all sides. Landmark, park and field blocks are
 fixed; the remaining blocks are classed as mixed fabric or deterministic residential pockets. Mixed
@@ -82,7 +82,7 @@ There is no data-fetch command: the town is defined in source code. Run
 | Path | Responsibility |
 | --- | --- |
 | `src/city/types.ts` | `Landmark`, `Block`, classified `Road`, `CityModel` and coast types; closed landmark type union. |
-| `src/city/palette.ts` | Standard dark-basemap palette, landmark type labels and accent colours. |
+| `src/city/palette.ts` | KL Dusk night palette, landmark type labels and accent colours. |
 | `src/city/layout.ts` | Pure 13 × 9 grid, 24 roads and 13 landmark specs; `buildCity()`. |
 | `src/city/zoning.ts` | Pure `zoneForBlock()` for civic, park, residential and mixed blocks. |
 | `src/city/residential.ts` | Seeded (`20261128`) four-house generator for residential pockets. |
@@ -100,7 +100,7 @@ There is no data-fetch command: the town is defined in source code. Run
 | `src/scene/Residential.tsx` | Instanced houses and hip roofs. |
 | `src/scene/Props.tsx` | Instanced palms, trees, lamps and benches. |
 | `src/scene/Coast.tsx` | Promenade, railing, sand ramp and a flat ocean with a shoreline strip. |
-| `src/scene/Lights.tsx` | Soft hemisphere light, low-intensity neutral sun and fog; no shadows. |
+| `src/scene/Lights.tsx` | Neutral hemisphere light, clear directional sun and fog; no shadows. |
 | `src/scene/lighting.ts` | Palette-derived light intensities and wide fog range. |
 | `src/scene/Labels.tsx` | DOM label layer projected from the live camera. |
 | `src/scene/labelBridge.ts` | Imperative camera/size bridge between the render loop and labels. |
