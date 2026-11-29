@@ -1,17 +1,11 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { InstancedMesh } from 'three'
-import { Object3D } from 'three'
+import { BufferGeometry, DoubleSide, Float32BufferAttribute, Object3D } from 'three'
 import { buildFabric } from '../city/fabric'
 import { buildCity } from '../city/layout'
 import { PALETTE } from '../city/palette'
-import {
-  arterialCrossings,
-  arterialDashes,
-  localTicks,
-  roadCasings,
-  roadSurfaces,
-  type RoadSlab,
-} from './roadSlabs'
+import { buildRoadLayers, type MeshData } from './roadGeometry'
+import { straightRoadSlabs, type RoadSlab } from './roadSlabs'
 
 interface InstancedSlabsProps {
   slabs: readonly RoadSlab[]
@@ -58,11 +52,17 @@ const SIDEWALKS: readonly RoadSlab[] = city.blocks.map(({ rect }) => ({
   scale: [rect.width, 0.12, rect.depth],
 }))
 
-const ROAD_CASINGS = roadCasings(city.roads)
-const ROAD_SURFACES = roadSurfaces(city.roads)
-const ARTERIAL_DASHES = arterialDashes(city.roads)
-const LOCAL_TICKS = localTicks(city.roads)
-const CROSSING_BARS = arterialCrossings(city.roads)
+const CURVED_ROADS = city.roads.filter((road) => road.id !== 'h-4')
+const SOUTHERN_ROAD = city.roads.find((road) => road.id === 'h-4')!
+const SOUTHERN_SLABS = straightRoadSlabs(SOUTHERN_ROAD)
+const STRAIGHT_CASINGS: readonly RoadSlab[] = [SOUTHERN_SLABS.casing]
+const STRAIGHT_SURFACES: readonly RoadSlab[] = [SOUTHERN_SLABS.surface]
+
+const GROUND_NORTH = city.bounds.z - city.bounds.depth / 2 - 400
+const GROUND_SOUTH = city.coast.waterlineZ + 2
+const GROUND_WIDTH = city.bounds.width + 800
+const GROUND_DEPTH = GROUND_SOUTH - GROUND_NORTH
+const GROUND_Z = (GROUND_NORTH + GROUND_SOUTH) / 2
 
 const PARK_PATHS: readonly RoadSlab[] = [
   { position: [city.park.x, 0.14, city.park.z], scale: [city.park.width, 0.02, 4] },
@@ -96,19 +96,47 @@ const GOAL_BARS: readonly RoadSlab[] = [-1, 1].flatMap((side) => {
   ]
 })
 
+function RibbonMesh({ mesh, color }: { mesh: MeshData; color: string }) {
+  const geometry = useMemo(() => {
+    const buffer = new BufferGeometry()
+    buffer.setAttribute('position', new Float32BufferAttribute(mesh.positions, 3))
+    buffer.setIndex(mesh.indices)
+    buffer.computeBoundingSphere()
+    return buffer
+  }, [mesh])
+
+  useEffect(() => () => geometry.dispose(), [geometry])
+
+  return (
+    <mesh geometry={geometry}>
+      <meshBasicMaterial color={color} side={DoubleSide} />
+    </mesh>
+  )
+}
+
+function RoadRibbons() {
+  const layers = useMemo(() => buildRoadLayers(CURVED_ROADS), [])
+  return (
+    <>
+      <RibbonMesh mesh={layers.casing} color={PALETTE.casing} />
+      <RibbonMesh mesh={layers.surface} color={PALETTE.asphalt} />
+      <RibbonMesh mesh={layers.dashes} color={PALETTE.roadMarking} />
+      <RibbonMesh mesh={layers.ticks} color={PALETTE.roadMarking} />
+    </>
+  )
+}
+
 export function City() {
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, -377.5]}>
-        <planeGeometry args={[2000, 1245]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, GROUND_Z]}>
+        <planeGeometry args={[GROUND_WIDTH, GROUND_DEPTH]} />
         <meshStandardMaterial color={PALETTE.grass} />
       </mesh>
 
-      <InstancedSlabs slabs={ROAD_CASINGS} color={PALETTE.casing} />
-      <InstancedSlabs slabs={ROAD_SURFACES} color={PALETTE.asphalt} />
-      <InstancedSlabs slabs={ARTERIAL_DASHES} color={PALETTE.roadMarking} />
-      <InstancedSlabs slabs={LOCAL_TICKS} color={PALETTE.roadMarking} />
-      <InstancedSlabs slabs={CROSSING_BARS} color={PALETTE.roadMarking} />
+      <InstancedSlabs slabs={STRAIGHT_CASINGS} color={PALETTE.casing} />
+      <InstancedSlabs slabs={STRAIGHT_SURFACES} color={PALETTE.asphalt} />
+      <RoadRibbons />
       <InstancedSlabs slabs={SIDEWALKS} color={PALETTE.sidewalk} />
       <InstancedSlabs slabs={FABRIC_GREENS} color={PALETTE.parkLawn} />
 
