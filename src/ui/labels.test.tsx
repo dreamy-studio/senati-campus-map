@@ -29,5 +29,11 @@ it('uses a muted type bar that brightens on hover', () => {
   act(() => useAppStore.getState().setHovered('hospital'))
   rerender(<Labels />)
   expect(bar).toHaveStyle({ opacity: '1' })
-  expect(hospital).toHaveClass('ring-[#5aa9e6]/70')
+  expect(hospital).toHaveClass('ring-[#f0c070]/70')
+})
+
+it('uses KL Dusk pill backgrounds', () => {
+  const { container } = render(<Labels />)
+  expect(container.querySelector('[data-label-id="hospital"]')).toHaveClass('bg-[#30354e]/90')
+  expect(container.querySelector('[data-label-id="district"]')).toHaveClass('bg-[#3d5052]/90')
 })

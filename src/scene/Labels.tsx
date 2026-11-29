@@ -80,8 +80,8 @@ export function Labels() {
         const accent = anchor.type ? LANDMARK_TYPES[anchor.type].color : null
         const highlighted = anchor.id === hoveredId
         const base = accent
-          ? 'bg-[#12151b]/90 py-1 pl-[11px] pr-2 text-[#e8edf3]'
-          : 'bg-[#20302a]/90 px-3 py-1 text-[#e8edf3]'
+          ? 'bg-[#30354e]/90 py-1 pl-[11px] pr-2 text-[#f2f3f7]'
+          : 'bg-[#3d5052]/90 px-3 py-1 text-[#f2f3f7]'
 
         return (
           <div
@@ -92,7 +92,7 @@ export function Labels() {
             }}
             data-label-id={anchor.id}
             className={`absolute left-0 top-0 whitespace-nowrap rounded-md text-[12px] font-semibold leading-4 shadow-md ${base} ${
-              highlighted ? 'ring-2 ring-[#5aa9e6]/70' : ''
+              highlighted ? 'ring-2 ring-[#f0c070]/70' : ''
             }`}
             style={{ opacity: 0 }}
           >
