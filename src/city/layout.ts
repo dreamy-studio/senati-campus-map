@@ -139,8 +139,8 @@ export function buildCity(): CityModel {
     landmarks: buildLandmarks(),
     park: blockRect(2, 1),
     field: blockRect(4, 2),
-    promenade: { x: 0, z: 195, width: 1200, depth: 20 },
-    beach: { x: 0, z: 225, width: 1200, depth: 40 },
+    promenade: { x: 0, z: 195, width: CITY_BOUNDS.width, depth: 20 },
+    beach: { x: 0, z: 225, width: CITY_BOUNDS.width, depth: 40 },
     ocean: { x: 0, z: 922.5, width: 1600, depth: 1355 },
     coast: {
       promenadeY: 0,

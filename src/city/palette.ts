@@ -6,6 +6,7 @@ export const PALETTE = {
   fog: '#12151b',
   sun: '#e8edf5',
   asphalt: '#2b3340',
+  casing: '#10151b',
   sidewalk: '#202831',
   kerb: '#3b4553',
   roadMarking: '#8492a3',

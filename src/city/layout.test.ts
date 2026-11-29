@@ -101,8 +101,8 @@ it('lays out the park, field, coast and district label', () => {
   const city = buildCity()
   expect(city.park).toEqual({ x: 0, z: -44, width: 90, depth: 70 })
   expect(city.field).toEqual({ x: 216, z: 44, width: 90, depth: 70 })
-  expect(city.promenade).toEqual({ x: 0, z: 195, width: 1200, depth: 20 })
-  expect(city.beach).toEqual({ x: 0, z: 225, width: 1200, depth: 40 })
+  expect(city.promenade).toEqual({ x: 0, z: 195, width: 1422, depth: 20 })
+  expect(city.beach).toEqual({ x: 0, z: 225, width: 1422, depth: 40 })
   expect(city.ocean).toEqual({ x: 0, z: 922.5, width: 1600, depth: 1355 })
   expect(city.coast).toEqual({
     promenadeY: 0,
@@ -111,6 +111,17 @@ it('lays out the park, field, coast and district label', () => {
     waterlineZ: 245,
   })
   expect(city.district).toEqual({ text: 'Greater Carabayork', anchor: [480, 18, -520] })
+})
+
+it('extends the promenade and beach across the full city width', () => {
+  const city = buildCity()
+  const west = city.bounds.x - city.bounds.width / 2
+  const east = city.bounds.x + city.bounds.width / 2
+
+  for (const strip of [city.promenade, city.beach]) {
+    expect(strip.x - strip.width / 2).toBeLessThanOrEqual(west)
+    expect(strip.x + strip.width / 2).toBeGreaterThanOrEqual(east)
+  }
 })
 
 it('gives every landmark an outline and the park a ground footprint', () => {

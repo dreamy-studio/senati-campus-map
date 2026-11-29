@@ -65,14 +65,14 @@ There is no `pnpm data` command: there is no data source to refresh.
   | --- | --- | --- | --- |
   | `skyTop` | `#171d24` | `horizon` | `#12151b` |
   | `fog` | `#12151b` | `sun` | `#e8edf5` |
-  | `asphalt` | `#2b3340` | `sidewalk` | `#202831` |
-  | `kerb` | `#3b4553` | `roadMarking` | `#8492a3` |
-  | `wall` | `#4a5664` | `wallShade` | `#39434f` |
-  | `glass` | `#33404d` | `flatRoof` | `#5b6674` |
-  | `residentialRoof` | `#46515e` | `grass` | `#18211d` |
-  | `parkLawn` | `#20302a` | `sand` | `#514a3d` |
-  | `waterShallow` | `#193142` | `waterDeep` | `#102333` |
-  | `foam` | `#35536a` | | |
+  | `asphalt` | `#2b3340` | `casing` | `#10151b` |
+  | `sidewalk` | `#202831` | `kerb` | `#3b4553` |
+  | `roadMarking` | `#8492a3` | `wall` | `#4a5664` |
+  | `wallShade` | `#39434f` | `glass` | `#33404d` |
+  | `flatRoof` | `#5b6674` | `residentialRoof` | `#46515e` |
+  | `grass` | `#18211d` | `parkLawn` | `#20302a` |
+  | `sand` | `#514a3d` | `waterShallow` | `#193142` |
+  | `waterDeep` | `#102333` | `foam` | `#35536a` |
 
   Landmark accents: education `#5aa9e6`, health `#ef6f6c`, safety `#9b7ede`, shopping `#f2b134`,
   food `#f08c5b`, leisure `#e56b9f`, transport `#2ec4b6`, sport `#8bc34a`, park `#63b67d`,

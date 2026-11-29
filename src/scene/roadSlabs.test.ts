@@ -25,6 +25,15 @@ function liesOn(slab: RoadSlab, road: Road): boolean {
     && slab.position[0] <= road.to
 }
 
+function extents(slab: RoadSlab) {
+  return {
+    minX: slab.position[0] - slab.scale[0] / 2,
+    maxX: slab.position[0] + slab.scale[0] / 2,
+    minZ: slab.position[2] - slab.scale[2] / 2,
+    maxZ: slab.position[2] + slab.scale[2] / 2,
+  }
+}
+
 function insideIntersection(slab: RoadSlab, roadsToCheck: readonly Road[]): boolean {
   return roadsToCheck.some((road) => {
     if (!liesOn(slab, road)) return false
@@ -68,6 +77,24 @@ it('draws centre dashes only on arterials and short ticks only on local roads', 
 it('keeps markings clear of intersections', () => {
   for (const slab of [...arterialDashes(roads), ...localTicks(roads)]) {
     expect(insideIntersection(slab, roads)).toBe(false)
+  }
+})
+
+it('keeps every road slab inside the expanded grid', () => {
+  const slabs = [
+    ...roadCasings(roads),
+    ...roadSurfaces(roads),
+    ...arterialDashes(roads),
+    ...localTicks(roads),
+    ...arterialCrossings(roads),
+  ]
+
+  for (const slab of slabs) {
+    const { minX, maxX, minZ, maxZ } = extents(slab)
+    expect(minX).toBeGreaterThanOrEqual(-711)
+    expect(maxX).toBeLessThanOrEqual(711)
+    expect(minZ).toBeGreaterThanOrEqual(-625)
+    expect(maxZ).toBeLessThanOrEqual(185)
   }
 })
 

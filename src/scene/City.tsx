@@ -104,7 +104,7 @@ export function City() {
         <meshStandardMaterial color={PALETTE.grass} />
       </mesh>
 
-      <InstancedSlabs slabs={ROAD_CASINGS} color={PALETTE.sidewalk} />
+      <InstancedSlabs slabs={ROAD_CASINGS} color={PALETTE.casing} />
       <InstancedSlabs slabs={ROAD_SURFACES} color={PALETTE.asphalt} />
       <InstancedSlabs slabs={ARTERIAL_DASHES} color={PALETTE.roadMarking} />
       <InstancedSlabs slabs={LOCAL_TICKS} color={PALETTE.roadMarking} />

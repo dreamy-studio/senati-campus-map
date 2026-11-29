@@ -96,12 +96,12 @@ pnpm vitest run src/city/palette.test.ts src/theme.test.ts src/scene/lighting.te
 - `Road.kind: 'arterial' | 'local'`.
 - `GRID` contains `minCol`, `maxCol`, `minRow`, `maxRow`, `cols`, `rows`, block sizes, street width
   and road class widths.
-- `buildCity()` returns 117 blocks and 23 roads over `{ x: 0, z: -220, width: 1422, depth: 810 }`.
+- `buildCity()` returns 117 blocks and 24 roads over `{ x: 0, z: -220, width: 1422, depth: 810 }`.
 
 - [x] **Step 1: Write failing layout tests**
 
 Update `src/city/layout.test.ts` to assert the 13 landmark footprints are unchanged, 117 blocks,
-23 roads, the new bounds, arterial/local road kinds, and street extents `x = ±711`, `z = -625…185`.
+24 roads, the new bounds, arterial/local road kinds, and street extents `x = ±711`, `z = -625…185`.
 
 - [x] **Step 2: Write failing camera tests**
 
