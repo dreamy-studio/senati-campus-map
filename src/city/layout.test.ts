@@ -1,4 +1,4 @@
-import { buildCity, blockRect, GRID } from './layout'
+import { buildCity, blockRect, GRID, ROAD_GRID } from './layout'
 
 const EXPECTED = [
   ['school', 'School', 'education', 12],
@@ -72,6 +72,22 @@ it('spans a 29 by 17 grid around the unchanged core', () => {
   expect(city.promenade.width).toBe(3150)
   expect(city.beach.width).toBe(3150)
   expect(city.ocean.width).toBe(3350)
+})
+
+it('publishes the road grid and builds polyline roads', () => {
+  expect(ROAD_GRID).toEqual({
+    minCol: -12,
+    maxCol: 16,
+    minRow: -13,
+    maxRow: 3,
+    firstBlockX: -261,
+    firstBlockZ: -167,
+    pitchX: 108,
+    pitchZ: 88,
+    streetWidth: 18,
+  })
+  expect(buildCity().roads).toHaveLength(48)
+  expect(buildCity().roads.every((road) => Array.isArray(road.points))).toBe(true)
 })
 
 it('keeps every block inside the expanded bounds', () => {

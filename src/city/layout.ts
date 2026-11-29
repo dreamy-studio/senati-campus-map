@@ -1,4 +1,5 @@
 import { mulberry32 } from './random'
+import { buildCurvedRoads, type RoadGrid } from './roads'
 import type { Block, CityModel, Landmark, LandmarkType, Rect, Road } from './types'
 
 const MIN_COL = -12
@@ -110,38 +111,25 @@ function buildBlocks(): Block[] {
   return blocks
 }
 
-function roadKind(index: number): Road['kind'] {
-  return index % 3 === 0 ? 'arterial' : 'local'
+export const ROAD_GRID: RoadGrid = {
+  minCol: MIN_COL,
+  maxCol: MAX_COL,
+  minRow: MIN_ROW,
+  maxRow: MAX_ROW,
+  firstBlockX: FIRST_BLOCK_X,
+  firstBlockZ: FIRST_BLOCK_Z,
+  pitchX: COLUMN_PITCH,
+  pitchZ: ROW_PITCH,
+  streetWidth: GRID.streetWidth,
 }
 
-function buildRoads(): Road[] {
-  const roads: Road[] = []
-
-  for (let col = MIN_COL; col <= MAX_COL + 1; col += 1) {
-    roads.push({
-      id: `v-${col}`,
-      axis: 'z',
-      center: FIRST_BLOCK_X + col * COLUMN_PITCH - HALF_STREET,
-      width: GRID.streetWidth,
-      from: MIN_Z,
-      to: MAX_Z,
-      kind: roadKind(col - MIN_COL),
-    })
-  }
-
-  for (let row = MIN_ROW; row <= MAX_ROW + 1; row += 1) {
-    roads.push({
-      id: `h-${row}`,
-      axis: 'x',
-      center: FIRST_BLOCK_Z + row * ROW_PITCH - HALF_STREET,
-      width: GRID.streetWidth,
-      from: MIN_X,
-      to: MAX_X,
-      kind: roadKind(row - MIN_ROW),
-    })
-  }
-
-  return roads
+function buildRoads(blocks: readonly Block[]): Road[] {
+  return buildCurvedRoads(
+    blocks,
+    ROAD_GRID,
+    CITY_BOUNDS,
+    FIRST_BLOCK_Z + (MAX_ROW + 1) * ROW_PITCH - HALF_STREET,
+  )
 }
 
 function buildLandmarks(): Landmark[] {
@@ -161,10 +149,11 @@ function buildLandmarks(): Landmark[] {
 }
 
 export function buildCity(): CityModel {
+  const blocks = buildBlocks()
   return {
     bounds: { ...CITY_BOUNDS },
-    blocks: buildBlocks(),
-    roads: buildRoads(),
+    blocks,
+    roads: buildRoads(blocks),
     landmarks: buildLandmarks(),
     park: blockRect(2, 1),
     field: blockRect(4, 2),

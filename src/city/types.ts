@@ -27,11 +27,8 @@ export interface Block {
 
 export interface Road {
   id: string
-  axis: 'x' | 'z'
-  center: number
+  points: readonly Vec2[]
   width: number
-  from: number
-  to: number
   kind: 'arterial' | 'local'
 }
 
