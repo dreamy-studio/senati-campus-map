@@ -44,6 +44,7 @@ export function CityCanvas() {
 
   return (
     <Canvas
+      flat
       dpr={[1, 2]}
       gl={{ alpha: true, antialias: true }}
       camera={{ fov: 45, near: 1, far: 5000, position: [0, 780, 522] }}

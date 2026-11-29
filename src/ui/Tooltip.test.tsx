@@ -24,5 +24,9 @@ it('shows the type in its dark accent colour', () => {
   render(<Tooltip />)
   const type = screen.getByText('Health')
   expect(type).toHaveStyle({ color: LANDMARK_TYPES.health.color })
-  expect(screen.getByTestId('tooltip').firstChild).toHaveClass('border-[#2a323b]')
+  expect(screen.getByTestId('tooltip').firstChild).toHaveClass(
+    'border-[#6d6a78]',
+    'bg-[#30354e]/90',
+    'text-[#f2f3f7]',
+  )
 })
