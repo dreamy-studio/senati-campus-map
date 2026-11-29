@@ -23,6 +23,11 @@ body {
   }
 }
 
+/* Screen-space fade anchored to Central Park by CityFade. */
+.city-fade {
+  background: radial-gradient(circle var(--fade-radius, 900px) at var(--fade-x, 50%) var(--fade-y, 50%), transparent 62%, #30354e 100%);
+}
+
 /* Utility: backdrop-blur only when transparency effects are welcome */
 .reduce-blur {
   backdrop-filter: blur(12px);

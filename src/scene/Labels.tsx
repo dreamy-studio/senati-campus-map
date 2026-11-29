@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Matrix4 } from 'three'
 import { LANDMARK_TYPES } from '../city/palette'
 import { useAppStore } from '../store'
+import { fadeFactor } from './fade'
 import { LANDMARK_VISUALS } from './landmarkVisuals'
 import { labelBridge } from './labelBridge'
 import type { LabelRect } from './labelLayout'
@@ -26,7 +27,7 @@ export function Labels() {
     let frame = 0
 
     const update = () => {
-      const { anchors, camera, width, height } = labelBridge
+      const { anchors, camera, width, height, fade } = labelBridge
       if (camera && width > 0 && height > 0) {
         camera.updateMatrixWorld()
         viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
@@ -61,7 +62,10 @@ export function Labels() {
           const placed = placedById.get(anchor.id)
           node.style.transform =
             `translate(${point.x}px, ${point.y + (placed?.offsetY ?? 0)}px) translate(-50%, -100%)`
-          node.style.opacity = point.visible && placed?.visible ? '1' : '0'
+          const attenuation = fade
+            ? fadeFactor(Math.hypot(point.x - fade.x, point.y - fade.y), fade.radius)
+            : 1
+          node.style.opacity = point.visible && placed?.visible ? String(attenuation) : '0'
           // Decluttered labels stay readable to assistive tech via opacity alone.
           node.style.visibility = point.visible ? 'visible' : 'hidden'
         }

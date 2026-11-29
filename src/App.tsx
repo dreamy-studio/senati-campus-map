@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CityCanvas } from './scene/CityCanvas'
+import { CityFade } from './scene/CityFade'
 import { Labels } from './scene/Labels'
 import { useAppStore } from './store'
 import { ErrorOverlay } from './ui/ErrorOverlay'
@@ -23,6 +24,7 @@ export default function App() {
           <CityCanvas key={retryKey} />
         </div>
       </main>
+      <CityFade />
       <Labels />
       <Tooltip />
       <LoadingOverlay />
