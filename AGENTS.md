@@ -106,8 +106,10 @@ There is no `pnpm data` command: there is no data source to refresh.
   `y = 0`. Left-drag pans, wheel multiplies distance by `exp(deltaY · 0.001)`, right-drag or
   Ctrl-drag rotates at `-0.4°/px` horizontally (inverted) and `+0.5°/px` vertically. Damping is
   applied in `CameraRig.tsx`; math and clamps live in `camera.ts`.
-- **Always-on landmark outlines and labels.** No legend, no click-to-select, no selection dialog,
-  no search and no user text input. All names come from `buildCity()` and render as React text.
+- **Always-on landmark outlines and labels.** No legend, no landmark click-to-select, no selection
+  dialog, no search and no user text input. All names come from `buildCity()` and render as React
+  text. The only clickable UI is the left info rail, which opens read-only copy and never selects a
+  landmark.
 - **TypeScript strict.** No `any` in new code.
 
 ## Architecture
@@ -148,7 +150,9 @@ There is no `pnpm data` command: there is no data source to refresh.
 | `src/scene/pick.ts` | Pure nearest-landmark id from raycast intersections. |
 | `src/scene/webgl.ts` | WebGL availability probe used before mounting `<Canvas>`. |
 | `src/scene/textures.ts` | Procedural facade `CanvasTexture`, cloned per repeat. |
-| `src/ui/TitleChip.tsx` | Non-interactive "Carabayork" chip, top-left. |
+| `src/ui/TownSignature.tsx` | Decorative, dimmed "Carabayork" signature, bottom-right. |
+| `src/ui/InfoPanel.tsx` | Left rail and the single open Conversation or City facts panel; local open state and Escape close. |
+| `src/ui/panelContent.ts` | Typed panel copy: six conversation turns and eight city facts. |
 | `src/ui/Tooltip.tsx` | Top-centre name/type tooltip driven by `hoveredId`. |
 | `src/ui/LoadingOverlay.tsx` | Loading state shown until `onCreated`. |
 | `src/ui/ErrorOverlay.tsx` | WebGL/renderer failure message with a Retry callback. |
@@ -162,6 +166,10 @@ jsdom. Scene composition and interaction glue live in `.tsx` files.
 
 ## Gotchas
 
+- **The info panel is read-only chrome.** `InfoPanel` keeps `openId` local; at most one panel is
+  mounted, its rail button toggles it, and Escape or ✕ closes it. The body scrolls with
+  `overflow-y-auto` while the page stays `overflow-hidden`. The bottom-right signature is
+  `aria-hidden`; the `sr-only` `<h1>` still names the page.
 - **WebGL cannot run in jsdom.** Test the maths, reducers and components: layout, roads, zoning,
   houses, fabric, road slabs, ribbon geometry, props, coast ramp, camera, projection, fade,
   declutter, pick and store. Verify rendering, camera feel and hover by hand in a real browser.

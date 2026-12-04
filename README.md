@@ -41,7 +41,8 @@ district.
 
 Thirteen landmarks sit in the original 5 × 4 core. Each has an always-on type-coloured outline and a
 DOM label. Hovering one brightens its outline, adds a ground ring and shows a name/type tooltip at the
-top centre. There is no click interaction and no legend.
+top centre. There is no landmark click interaction and no legend. A left rail opens two read-only info panels:
+a conversation about the town and a bulleted city summary.
 
 - **North row:** School, Public Library, Hospital, Pharmacy, Police Station
 - **Second row:** Supermarket, Central Park, Restaurant, Bakery
@@ -58,6 +59,7 @@ hover target), and deterministic fabric and houses spreading through the wider g
 | Left-drag | Pan the camera target across the ground |
 | Wheel | Zoom between distance 300 and 2000 |
 | Right-drag or Ctrl + left-drag | Rotate horizontally at −0.4°/px (inverted) and tilt vertically at +0.5°/px |
+| Left rail buttons | Open or close the Conversation and City facts panels |
 
 The polar angle is clamped to 8–60°, and the target stays within `x ∈ [-900, 900]`,
 `z ∈ [-700, 300]`. The initial view is target `(0, 0, -180)`, azimuth `0`, polar `42°`, distance
@@ -127,7 +129,10 @@ There is no data-fetch command: the town is defined in source code. Run
 | `src/scene/pick.ts` | Pure nearest-landmark selection from raycast hits. |
 | `src/scene/webgl.ts` | WebGL availability probe. |
 | `src/scene/textures.ts` | Procedural canvas facade texture. |
-| `src/ui/` | Title chip, tooltip, loading overlay, error overlay with retry. |
+| `src/ui/` | Tooltip, loading overlay, error overlay with retry. |
+| `src/ui/InfoPanel.tsx` | Left rail and the single open conversation or city-facts panel. |
+| `src/ui/panelContent.ts` | Typed panel copy: conversation turns and city facts. |
+| `src/ui/TownSignature.tsx` | Dimmed Carabayork signature, bottom-right. |
 | `src/App.tsx` | Full-viewport shell (`h-dvh overflow-hidden`) and overlay composition. |
 | `src/store.ts` | Zustand store: `sceneStatus`, `sceneError`, `hoveredId`. |
 | `src/theme.ts`, `src/index.css` | Dark UI tokens, CSS page gradient, circular fade gradient and reduced-motion rules. |
@@ -174,6 +179,9 @@ playwright-cli close
 6. Left-drag pans, wheel zoom reaches both clamps, right/Ctrl-drag rotates inverted, and vertical
    drag tilts up to the polar limit over the larger extent. The fade follows the camera smoothly.
 7. Resize keeps the town framed, and Retry works after forcing the error state. No console errors.
+8. The left rail toggles Conversation and City facts; only one panel shows at a time, the same button
+   or Esc/✕ closes it, long conversation copy scrolls inside the panel, and the dimmed Carabayork
+   signature sits bottom-right. No console errors.
 
 ## Deploying
 
