@@ -87,6 +87,19 @@ it('closes the panel on Escape and ignores Escape while closed', async () => {
   expect(screen.queryByTestId('info-panel')).not.toBeInTheDocument()
 })
 
+it('returns focus to the owning toggle when closed from inside', async () => {
+  const user = userEvent.setup()
+  render(<InfoPanel />)
+
+  await user.click(conversationButton())
+  await user.click(screen.getByRole('button', { name: /close panel/i }))
+  expect(conversationButton()).toHaveFocus()
+
+  await user.click(factsButton())
+  fireEvent.keyDown(window, { key: 'Escape' })
+  expect(factsButton()).toHaveFocus()
+})
+
 it('keeps the copy in a scrollable body with the enter animation', async () => {
   const user = userEvent.setup()
   render(<InfoPanel />)

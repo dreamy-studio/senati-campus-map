@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   PANEL_BY_ID,
   PANEL_PAGES,
@@ -87,7 +87,18 @@ function PanelBody({ page }: { page: PanelPage }) {
 
 export function InfoPanel() {
   const [openId, setOpenId] = useState<PanelId | null>(null)
+  const railButtons = useRef<Record<PanelId, HTMLButtonElement | null>>({
+    conversation: null,
+    'city-facts': null,
+  })
   const page = openId ? PANEL_BY_ID[openId] : null
+
+  const focusToggle = (id: PanelId) => railButtons.current[id]?.focus()
+
+  const close = (id: PanelId) => {
+    setOpenId(null)
+    focusToggle(id)
+  }
 
   const toggle = (id: PanelId) =>
     setOpenId((current) => (current === id ? null : id))
@@ -95,7 +106,9 @@ export function InfoPanel() {
   useEffect(() => {
     if (!openId) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpenId(null)
+      if (event.key !== 'Escape') return
+      setOpenId(null)
+      focusToggle(openId)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -118,6 +131,9 @@ export function InfoPanel() {
               data-testid={`panel-toggle-${item.id}`}
               aria-label={item.label}
               aria-expanded={isOpen}
+              ref={(node) => {
+                railButtons.current[item.id] = node
+              }}
               onClick={() => toggle(item.id)}
               className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#f0c070]/70 ${
                 isOpen
@@ -145,7 +161,7 @@ export function InfoPanel() {
               type="button"
               data-testid="panel-close"
               aria-label="Close panel"
-              onClick={() => setOpenId(null)}
+              onClick={() => close(page.id)}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#b8becb] transition-colors hover:bg-white/10 hover:text-[#f2f3f7] focus:outline-none focus:ring-2 focus:ring-[#f0c070]/70"
             >
               <CloseIcon />
