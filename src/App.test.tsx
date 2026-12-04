@@ -19,9 +19,14 @@ it('mounts the info panel rail', () => {
   expect(screen.getByTestId('panel-rail')).toBeInTheDocument()
 })
 
-it('shows the Carabayork title', () => {
+it('shows the dimmed Carabayork signature bottom-right', () => {
   render(<App />)
-  expect(screen.getByTestId('title-chip')).toHaveTextContent('Carabayork')
+  const signature = screen.getByTestId('town-signature')
+
+  expect(signature).toHaveTextContent('Carabayork')
+  expect(signature).toHaveTextContent('a fictional coastal town')
+  expect(signature).toHaveClass('bottom-6', 'right-6')
+  expect(signature).toHaveAttribute('aria-hidden', 'true')
 })
 
 it('names the page for assistive tech', () => {
@@ -48,14 +53,6 @@ it('uses readable text on the Retry button', () => {
     color: THEME.bg,
     backgroundColor: THEME.accent,
   })
-})
-
-it('uses KL Dusk chrome on the title chip', () => {
-  render(<App />)
-  const chip = screen.getByTestId('title-chip')
-  expect(chip).toHaveClass('bg-[#30354e]/90')
-  expect(chip.children[0]).toHaveClass('text-[#f2f3f7]')
-  expect(chip.children[1]).toHaveClass('text-[#b8becb]')
 })
 
 it('uses KL Dusk chrome on the error overlay', () => {

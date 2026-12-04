@@ -6,8 +6,8 @@ import { useAppStore } from './store'
 import { ErrorOverlay } from './ui/ErrorOverlay'
 import { InfoPanel } from './ui/InfoPanel'
 import { LoadingOverlay } from './ui/LoadingOverlay'
-import { TitleChip } from './ui/TitleChip'
 import { Tooltip } from './ui/Tooltip'
+import { TownSignature } from './ui/TownSignature'
 
 export default function App() {
   const [retryKey, setRetryKey] = useState(0)
@@ -19,7 +19,6 @@ export default function App() {
       className="relative h-dvh overflow-hidden text-white"
     >
       <h1 className="sr-only">Carabayork — a fictional coastal town</h1>
-      <TitleChip />
       <main data-testid="scene-slot" className="absolute inset-0">
         <div className="h-full w-full" role="img" aria-label="Carabayork 3D city">
           <CityCanvas key={retryKey} />
@@ -29,6 +28,7 @@ export default function App() {
       <Labels />
       <Tooltip />
       <InfoPanel />
+      <TownSignature />
       <LoadingOverlay />
       <ErrorOverlay
         onRetry={() => {
