@@ -147,8 +147,19 @@ jsdom. WebGL rendering is verified by hand in a browser.
 
 ## Manual browser checks
 
-These require a real browser with WebGL (jsdom cannot run them). Check at 1440 × 900 first, then
-1280 × 800 and 1920 × 1080:
+These require a real browser with WebGL (jsdom cannot run them). Use the globally installed
+`playwright-cli` against the dev server; with no flags or config it drives system Google Chrome in a
+temporary isolated profile, so no browser download or project dependency is needed. Check at
+1440 × 900 first, then 1280 × 800 and 1920 × 1080.
+
+```bash
+pnpm dev
+playwright-cli open http://localhost:5173
+playwright-cli resize 1440 900
+playwright-cli screenshot --filename=/tmp/opencode/carabayork.png
+playwright-cli console error
+playwright-cli close
+```
 
 1. The initial view shows a dense city continuing past the old core on all sides, with ocean and
    beach at the bottom and the park in the centre. No rectangular ground-plane edge or straight map
