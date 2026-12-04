@@ -4,6 +4,7 @@ import { CityFade } from './scene/CityFade'
 import { Labels } from './scene/Labels'
 import { useAppStore } from './store'
 import { ErrorOverlay } from './ui/ErrorOverlay'
+import { InfoPanel } from './ui/InfoPanel'
 import { LoadingOverlay } from './ui/LoadingOverlay'
 import { TitleChip } from './ui/TitleChip'
 import { Tooltip } from './ui/Tooltip'
@@ -27,6 +28,7 @@ export default function App() {
       <CityFade />
       <Labels />
       <Tooltip />
+      <InfoPanel />
       <LoadingOverlay />
       <ErrorOverlay
         onRetry={() => {

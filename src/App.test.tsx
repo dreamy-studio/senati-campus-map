@@ -14,6 +14,11 @@ it('renders a full-viewport, non-scrolling shell', () => {
   expect(screen.getByTestId('app-shell')).toHaveClass('h-dvh', 'overflow-hidden')
 })
 
+it('mounts the info panel rail', () => {
+  render(<App />)
+  expect(screen.getByTestId('panel-rail')).toBeInTheDocument()
+})
+
 it('shows the Carabayork title', () => {
   render(<App />)
   expect(screen.getByTestId('title-chip')).toHaveTextContent('Carabayork')
