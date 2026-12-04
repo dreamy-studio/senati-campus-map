@@ -14,9 +14,19 @@ it('renders a full-viewport, non-scrolling shell', () => {
   expect(screen.getByTestId('app-shell')).toHaveClass('h-dvh', 'overflow-hidden')
 })
 
-it('shows the Carabayork title', () => {
+it('mounts the info panel rail', () => {
   render(<App />)
-  expect(screen.getByTestId('title-chip')).toHaveTextContent('Carabayork')
+  expect(screen.getByTestId('panel-rail')).toBeInTheDocument()
+})
+
+it('shows the dimmed Carabayork signature bottom-right', () => {
+  render(<App />)
+  const signature = screen.getByTestId('town-signature')
+
+  expect(signature).toHaveTextContent('Carabayork')
+  expect(signature).toHaveTextContent('a fictional coastal town')
+  expect(signature).toHaveClass('bottom-6', 'right-6')
+  expect(signature).toHaveAttribute('aria-hidden', 'true')
 })
 
 it('names the page for assistive tech', () => {
@@ -43,14 +53,6 @@ it('uses readable text on the Retry button', () => {
     color: '#fff',
     backgroundColor: THEME.accent,
   })
-})
-
-it('uses Latte chrome on the title chip', () => {
-  render(<App />)
-  const chip = screen.getByTestId('title-chip')
-  expect(chip).toHaveClass('bg-[#eff1f5]/90')
-  expect(chip.children[0]).toHaveClass('text-[#4c4f69]')
-  expect(chip.children[1]).toHaveClass('text-[#5c5f77]')
 })
 
 it('uses Latte chrome on the error overlay', () => {
