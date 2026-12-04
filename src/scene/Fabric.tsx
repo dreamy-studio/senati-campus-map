@@ -6,24 +6,27 @@ import { PALETTE } from '../city/palette'
 import {
   FABRIC_TONES,
   fabricRoofUnits,
-  groupFabricByKind,
+  groupFabricPartsByKind,
+  type FabricPart,
 } from './fabricGroups'
 
 const FABRIC = buildFabric()
-const GROUPS = groupFabricByKind(FABRIC.buildings)
+const PART_GROUPS = groupFabricPartsByKind(FABRIC.buildings)
+const ALL_PARTS = [...PART_GROUPS.low, ...PART_GROUPS.mid, ...PART_GROUPS.tower]
 const ROOF_UNITS = fabricRoofUnits(FABRIC.buildings)
 
-type Placer = (dummy: Object3D, building: FabricBuilding) => void
+type PartPlacer = (dummy: Object3D, part: FabricPart) => void
+type BuildingPlacer = (dummy: Object3D, building: FabricBuilding) => void
 
-function writeMatrices(
+function writeMatrices<T>(
   mesh: InstancedMesh | null,
-  buildings: readonly FabricBuilding[],
-  place: Placer,
+  items: readonly T[],
+  place: (dummy: Object3D, item: T) => void,
 ): void {
   if (!mesh) return
   const dummy = new Object3D()
-  buildings.forEach((building, index) => {
-    place(dummy, building)
+  items.forEach((item, index) => {
+    place(dummy, item)
     dummy.updateMatrix()
     mesh.setMatrixAt(index, dummy.matrix)
   })
@@ -31,19 +34,19 @@ function writeMatrices(
   mesh.computeBoundingSphere()
 }
 
-const placeBody: Placer = (dummy, building) => {
-  dummy.position.set(building.x, building.height / 2, building.z)
-  dummy.rotation.set(0, building.rotation, 0)
-  dummy.scale.set(building.width, building.height, building.depth)
+const placeBody: PartPlacer = (dummy, part) => {
+  dummy.position.set(part.x, part.y, part.z)
+  dummy.rotation.set(0, part.rotation, 0)
+  dummy.scale.set(part.width, part.height, part.depth)
 }
 
-const placeRoof: Placer = (dummy, building) => {
-  dummy.position.set(building.x, building.height + 0.2, building.z)
-  dummy.rotation.set(0, building.rotation, 0)
-  dummy.scale.set(building.width * 0.98, 0.4, building.depth * 0.98)
+const placeRoof: PartPlacer = (dummy, part) => {
+  dummy.position.set(part.x, part.y + part.height / 2 + 0.2, part.z)
+  dummy.rotation.set(0, part.rotation, 0)
+  dummy.scale.set(part.width * 0.98, 0.4, part.depth * 0.98)
 }
 
-const placeRoofUnit: Placer = (dummy, building) => {
+const placeRoofUnit: BuildingPlacer = (dummy, building) => {
   const cosine = Math.cos(building.rotation)
   const sine = Math.sin(building.rotation)
   const offsetX = building.width * 0.18
@@ -57,23 +60,23 @@ const placeRoofUnit: Placer = (dummy, building) => {
   dummy.scale.set(building.width * 0.28, 2, building.depth * 0.28)
 }
 
-function BuildingInstances({
-  buildings,
+function BuildingInstances<T>({
+  items,
   color,
   place,
 }: {
-  buildings: readonly FabricBuilding[]
+  items: readonly T[]
   color: string
-  place: Placer
+  place: (dummy: Object3D, item: T) => void
 }) {
   const ref = useRef<InstancedMesh>(null)
 
   useLayoutEffect(() => {
-    writeMatrices(ref.current, buildings, place)
-  }, [buildings, place])
+    writeMatrices(ref.current, items, place)
+  }, [items, place])
 
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, buildings.length]}>
+    <instancedMesh ref={ref} args={[undefined, undefined, items.length]}>
       <boxGeometry args={[1, 1, 1]} />
       <meshStandardMaterial color={color} />
     </instancedMesh>
@@ -84,12 +87,11 @@ function BuildingInstances({
 export function Fabric() {
   return (
     <>
-      <BuildingInstances buildings={GROUPS.low} color={FABRIC_TONES.low} place={placeBody} />
-      <BuildingInstances buildings={GROUPS.mid} color={FABRIC_TONES.mid} place={placeBody} />
-      <BuildingInstances buildings={GROUPS.tower} color={FABRIC_TONES.tower} place={placeBody} />
-
-      <BuildingInstances buildings={FABRIC.buildings} color={PALETTE.flatRoof} place={placeRoof} />
-      <BuildingInstances buildings={ROOF_UNITS} color={PALETTE.wallShade} place={placeRoofUnit} />
+      <BuildingInstances items={PART_GROUPS.low} color={FABRIC_TONES.low} place={placeBody} />
+      <BuildingInstances items={PART_GROUPS.mid} color={FABRIC_TONES.mid} place={placeBody} />
+      <BuildingInstances items={PART_GROUPS.tower} color={FABRIC_TONES.tower} place={placeBody} />
+      <BuildingInstances items={ALL_PARTS} color={PALETTE.flatRoof} place={placeRoof} />
+      <BuildingInstances items={ROOF_UNITS} color={PALETTE.wallShade} place={placeRoofUnit} />
     </>
   )
 }

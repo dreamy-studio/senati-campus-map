@@ -1,6 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { InstancedMesh } from 'three'
-import { BufferGeometry, DoubleSide, Float32BufferAttribute, Object3D } from 'three'
+import {
+  BufferGeometry,
+  DoubleSide,
+  ExtrudeGeometry,
+  Float32BufferAttribute,
+  Object3D,
+  Shape,
+} from 'three'
 import { buildFabric } from '../city/fabric'
 import { buildCity } from '../city/layout'
 import { PALETTE } from '../city/palette'
@@ -10,10 +17,37 @@ import { straightRoadSlabs, type RoadSlab } from './roadSlabs'
 interface InstancedSlabsProps {
   slabs: readonly RoadSlab[]
   color: string
+  chamfered?: boolean
 }
 
-function InstancedSlabs({ slabs, color }: InstancedSlabsProps) {
+function createChamferedUnitGeometry(): ExtrudeGeometry {
+  const half = 0.5
+  const cut = 0.08
+  const shape = new Shape()
+  shape.moveTo(-half + cut, -half)
+  shape.lineTo(half - cut, -half)
+  shape.lineTo(half, -half + cut)
+  shape.lineTo(half, half - cut)
+  shape.lineTo(half - cut, half)
+  shape.lineTo(-half + cut, half)
+  shape.lineTo(-half, half - cut)
+  shape.lineTo(-half, -half + cut)
+  shape.closePath()
+
+  const geometry = new ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false })
+  geometry.rotateX(-Math.PI / 2)
+  geometry.translate(0, -0.5, 0)
+  return geometry
+}
+
+function InstancedSlabs({ slabs, color, chamfered = false }: InstancedSlabsProps) {
   const meshRef = useRef<InstancedMesh>(null)
+  const chamferedGeometry = useMemo(
+    () => (chamfered ? createChamferedUnitGeometry() : null),
+    [chamfered],
+  )
+
+  useEffect(() => () => chamferedGeometry?.dispose(), [chamferedGeometry])
 
   useLayoutEffect(() => {
     const mesh = meshRef.current
@@ -34,8 +68,9 @@ function InstancedSlabs({ slabs, color }: InstancedSlabsProps) {
     <instancedMesh
       ref={meshRef}
       args={[undefined, undefined, slabs.length]}
+      geometry={chamferedGeometry ?? undefined}
     >
-      <boxGeometry args={[1, 1, 1]} />
+      {!chamferedGeometry && <boxGeometry args={[1, 1, 1]} />}
       <meshStandardMaterial color={color} />
     </instancedMesh>
   )
@@ -139,8 +174,8 @@ export function City() {
       <InstancedSlabs slabs={STRAIGHT_CASINGS} color={PALETTE.casing} />
       <InstancedSlabs slabs={STRAIGHT_SURFACES} color={PALETTE.asphalt} />
       <RoadRibbons />
-      <InstancedSlabs slabs={SIDEWALKS} color={PALETTE.sidewalk} />
-      <InstancedSlabs slabs={FABRIC_GREENS} color={PALETTE.parkLawn} />
+      <InstancedSlabs slabs={SIDEWALKS} color={PALETTE.sidewalk} chamfered />
+      <InstancedSlabs slabs={FABRIC_GREENS} color={PALETTE.parkLawn} chamfered />
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[city.park.x, 0.13, city.park.z]}>
         <planeGeometry args={[city.park.width, city.park.depth]} />

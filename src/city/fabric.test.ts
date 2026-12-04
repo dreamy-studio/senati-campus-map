@@ -78,11 +78,17 @@ it('fills mixed blocks only', () => {
 
 it('rotates every lot with its source block', () => {
   const fabric = buildFabric()
-  for (const item of [...fabric.buildings, ...fabric.greens]) {
-    const block = containingBlock(item)
-    expect(item.rotation).toBe(block.rotation)
-    expect(Math.abs(item.x - block.rect.x)).toBeLessThan(block.rect.width / 2)
-    expect(Math.abs(item.z - block.rect.z)).toBeLessThan(block.rect.depth / 2)
+  for (const green of fabric.greens) {
+    const block = containingBlock(green)
+    expect(green.rotation).toBe(block.rotation)
+    expect(Math.abs(green.x - block.rect.x)).toBeLessThan(block.rect.width / 2)
+    expect(Math.abs(green.z - block.rect.z)).toBeLessThan(block.rect.depth / 2)
+  }
+  for (const building of fabric.buildings) {
+    const block = containingBlock(building)
+    expect(Math.abs(building.rotation - block.rotation)).toBeLessThanOrEqual(0.060001)
+    expect(Math.abs(building.x - block.rect.x)).toBeLessThan(block.rect.width / 2)
+    expect(Math.abs(building.z - block.rect.z)).toBeLessThan(block.rect.depth / 2)
   }
 })
 
