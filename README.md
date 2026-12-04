@@ -65,12 +65,15 @@ The polar angle is clamped to 8–60°, and the target stays within `x ∈ [-900
 
 ## Tech stack
 
-- **Framework:** Vite 6 · React 19 · TypeScript 5.7 (strict)
+- **Framework:** Vite 8 · React 19 · TypeScript 7.0 (strict)
 - **3D:** Three.js 0.187 · `@react-three/fiber` 9.8 — no `drei`, no post-processing
 - **Styling:** Tailwind CSS 4 · Inter Variable font
 - **State:** Zustand 5 (scene status and hover only)
-- **Testing:** Vitest 3 · Testing Library · jsdom
+- **Testing:** Vitest 5 · Testing Library · jsdom 31
 - **Deployment:** static site on Vercel; no API keys, environment variables or server functions
+
+Dependencies track the latest stable releases of these lines. `pnpm-lock.yaml` is committed, so
+installs are reproducible; run the full gate below after any dependency change.
 
 ## Commands
 

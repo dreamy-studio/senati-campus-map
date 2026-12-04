@@ -1,2 +1,2 @@
-allowBuilds:
-  esbuild: true
+# No dependency currently runs an install script.
+allowBuilds: {}
