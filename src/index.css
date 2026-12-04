@@ -5,10 +5,10 @@ body {
   margin: 0;
   min-height: 100dvh;
   font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #30354e;
-  background-image: linear-gradient(#4a4656 0%, #30354e 100%);
+  background-color: #eff1f5;
+  background-image: linear-gradient(#eff1f5 0%, #dce0e8 100%);
   background-attachment: fixed;
-  color: #f2f3f7;
+  color: #4c4f69;
 }
 
 /* Respect reduced-motion preference: eliminate all CSS transitions and animations */
@@ -21,11 +21,6 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Screen-space fade anchored to Central Park by CityFade. */
-.city-fade {
-  background: radial-gradient(circle var(--fade-radius, 900px) at var(--fade-x, 50%) var(--fade-y, 50%), transparent 62%, #30354e 100%);
 }
 
 /* Utility: backdrop-blur only when transparency effects are welcome */

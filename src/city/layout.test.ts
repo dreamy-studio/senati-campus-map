@@ -51,33 +51,33 @@ it('never overlaps two footprints', () => {
   }
 })
 
-it('spans a 29 by 17 grid around the unchanged core', () => {
+it('spans a 15 by 17 grid trimmed to the fade reach', () => {
   const city = buildCity()
   expect(GRID).toMatchObject({
-    minCol: -12,
-    maxCol: 16,
+    minCol: -5,
+    maxCol: 9,
     minRow: -13,
     maxRow: 3,
-    cols: 29,
+    cols: 15,
     rows: 17,
     blockWidth: 90,
     blockDepth: 70,
     streetWidth: 18,
   })
-  expect(city.blocks).toHaveLength(493)
-  expect(city.bounds).toEqual({ x: 0, z: -572, width: 3150, depth: 1514 })
+  expect(city.blocks).toHaveLength(255)
+  expect(city.bounds).toEqual({ x: 0, z: -572, width: 1638, depth: 1514 })
   expect(blockRect(0, 0)).toEqual({ x: -216, z: -132, width: 90, depth: 70 })
   expect(blockRect(2, 1)).toEqual({ x: 0, z: -44, width: 90, depth: 70 })
   expect(blockRect(4, 2)).toEqual({ x: 216, z: 44, width: 90, depth: 70 })
-  expect(city.promenade.width).toBe(3150)
-  expect(city.beach.width).toBe(3150)
-  expect(city.ocean.width).toBe(3350)
+  expect(city.promenade.width).toBe(1638)
+  expect(city.beach.width).toBe(1638)
+  expect(city.ocean.width).toBe(1838)
 })
 
 it('publishes the road grid and builds polyline roads', () => {
   expect(ROAD_GRID).toEqual({
-    minCol: -12,
-    maxCol: 16,
+    minCol: -5,
+    maxCol: 9,
     minRow: -13,
     maxRow: 3,
     firstBlockX: -261,
@@ -86,7 +86,7 @@ it('publishes the road grid and builds polyline roads', () => {
     pitchZ: 88,
     streetWidth: 18,
   })
-  expect(buildCity().roads).toHaveLength(48)
+  expect(buildCity().roads).toHaveLength(34)
   expect(buildCity().roads.every((road) => Array.isArray(road.points))).toBe(true)
 })
 
@@ -120,7 +120,7 @@ it('never overlaps two block rectangles', () => {
 
 it('keeps southern blocks clear of the promenade road', () => {
   const southern = buildCity().blocks.filter((block) => block.row === 3)
-  expect(southern).toHaveLength(29)
+  expect(southern).toHaveLength(15)
   for (const { rect } of southern) {
     expect(rect.z + rect.depth / 2).toBeLessThanOrEqual(167)
   }
@@ -156,9 +156,9 @@ it('lays out the park, field, coast and district label', () => {
   const city = buildCity()
   expect(city.park).toEqual({ x: 0, z: -44, width: 90, depth: 70 })
   expect(city.field).toEqual({ x: 216, z: 44, width: 90, depth: 70 })
-  expect(city.promenade).toEqual({ x: 0, z: 195, width: 3150, depth: 20 })
-  expect(city.beach).toEqual({ x: 0, z: 225, width: 3150, depth: 40 })
-  expect(city.ocean).toEqual({ x: 0, z: 922.5, width: 3350, depth: 1355 })
+  expect(city.promenade).toEqual({ x: 0, z: 195, width: 1638, depth: 20 })
+  expect(city.beach).toEqual({ x: 0, z: 225, width: 1638, depth: 40 })
+  expect(city.ocean).toEqual({ x: 0, z: 922.5, width: 1838, depth: 1355 })
   expect(city.coast).toEqual({
     promenadeY: 0,
     beachY: -0.8,

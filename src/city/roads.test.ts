@@ -2,8 +2,8 @@ import { buildCity } from './layout'
 import { buildCurvedRoads, type RoadGrid } from './roads'
 
 const GRID: RoadGrid = {
-  minCol: -12,
-  maxCol: 16,
+  minCol: -5,
+  maxCol: 9,
   minRow: -13,
   maxRow: 3,
   firstBlockX: -261,
@@ -17,15 +17,20 @@ const city = buildCity()
 const roads = buildCurvedRoads(city.blocks, GRID, city.bounds, 176)
 
 it('builds one curved road per gap with the existing hierarchy', () => {
-  expect(roads).toHaveLength(48)
-  expect(roads.filter((road) => road.id.startsWith('v-'))).toHaveLength(30)
+  expect(roads).toHaveLength(34)
+  expect(roads.filter((road) => road.id.startsWith('v-'))).toHaveLength(16)
   expect(roads.filter((road) => road.id.startsWith('h-'))).toHaveLength(18)
-  expect(roads.filter((road) => road.kind === 'arterial')).toHaveLength(16)
-  expect(roads.filter((road) => road.kind === 'local')).toHaveLength(32)
-  expect(new Set(roads.map((road) => road.id)).size).toBe(48)
-  roads.forEach((road, index) => {
-    expect(road.kind === 'arterial').toBe(index % 3 === 0)
-  })
+  expect(roads.filter((road) => road.kind === 'arterial')).toHaveLength(11)
+  expect(roads.filter((road) => road.kind === 'local')).toHaveLength(23)
+  expect(new Set(roads.map((road) => road.id)).size).toBe(34)
+})
+
+it('anchors the arterial cadence so trimming a wing never reclassifies a street', () => {
+  const arterial = roads.filter((road) => road.kind === 'arterial').map((road) => road.id)
+  expect(arterial).toEqual([
+    'v--3', 'v-0', 'v-3', 'v-6', 'v-9',
+    'h--13', 'h--10', 'h--7', 'h--4', 'h--1', 'h-2',
+  ])
 })
 
 it('samples every road into enough points inside the city bounds', () => {

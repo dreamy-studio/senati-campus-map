@@ -22,6 +22,14 @@ interface Node {
 const POINTS_PER_SPAN = 10
 const MIN_CLEARANCE = 1
 
+/**
+ * Arterial cadence is anchored to the authored street grid rather than the
+ * trimmed edge, so removing a wing never turns a street the player can still
+ * see into a local road.
+ */
+const ARTERIAL_COL_ORIGIN = 0
+const ARTERIAL_ROW_ORIGIN = 2
+
 function blockAt(blocks: ReadonlyMap<string, Block>, col: number, row: number): Block | undefined {
   return blocks.get(`${col},${row}`)
 }
@@ -172,7 +180,7 @@ export function buildCurvedRoads(
         [startX, south],
       ),
       width: grid.streetWidth,
-      kind: (col - grid.minCol) % 3 === 0 ? 'arterial' : 'local',
+      kind: (col - ARTERIAL_COL_ORIGIN) % 3 === 0 ? 'arterial' : 'local',
     })
   }
 
@@ -202,7 +210,7 @@ export function buildCurvedRoads(
         [east, nodes[nodes.length - 1].z],
       ),
       width: grid.streetWidth,
-      kind: (boundary - grid.minRow) % 3 === 0 ? 'arterial' : 'local',
+      kind: (boundary - ARTERIAL_ROW_ORIGIN) % 3 === 0 ? 'arterial' : 'local',
     })
   }
 

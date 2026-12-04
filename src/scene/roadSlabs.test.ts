@@ -8,9 +8,9 @@ it('lays a full-width casing and a class-specific surface on a straight road', (
   const { casing, surface } = straightRoadSlabs(southern)
 
   expect(casing.position).toEqual([0, 0.005, 176])
-  expect(casing.scale).toEqual([3150, 0.02, 18])
+  expect(casing.scale).toEqual([1638, 0.02, 18])
   expect(surface.position).toEqual([0, 0.02, 176])
-  expect(surface.scale).toEqual([3150, 0.02, 14])
+  expect(surface.scale).toEqual([1638, 0.02, 14])
   expect(surface.position[1]).toBeGreaterThan(casing.position[1])
 })
 

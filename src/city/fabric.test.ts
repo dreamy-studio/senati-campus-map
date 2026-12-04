@@ -55,6 +55,19 @@ it('is deterministic for a seed', () => {
   expect([...first.buildings, ...first.greens].every((item) => Number.isFinite(item.rotation))).toBe(true)
 })
 
+it('keeps each block\u2019s infill independent of blocks trimmed from the map', () => {
+  const full = buildFabric()
+  const kept = city.blocks.filter((block) => block.col >= 0)
+  const trimmed = buildFabric(20261128, { ...city, blocks: kept })
+  const keptKeys = new Set(kept.map(key))
+  const inKeptBlock = (item: { x: number; z: number }) => keptKeys.has(key(containingBlock(item)))
+
+  expect(trimmed).toEqual({
+    buildings: full.buildings.filter(inKeptBlock),
+    greens: full.greens.filter(inKeptBlock),
+  })
+})
+
 it('fills mixed blocks only', () => {
   const fabric = buildFabric()
 

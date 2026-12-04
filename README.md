@@ -1,18 +1,18 @@
 # Carabayork
 
 A single-screen 3D landing page for **Carabayork**, a fictional coastal town. The scene fills the
-viewport: a hand-authored 29 × 17 logical grid with 493 jittered blocks and 48 curved map-style
+viewport: a hand-authored 15 × 17 logical grid with 255 jittered blocks and 34 curved map-style
 roads, 13 named landmarks, a central park with a fountain, a football field, zoned residential
 pockets, varied deterministic fabric, a palm-lined promenade, a sloping beach and a flat ocean. A
 screen-space circular fade centred on Central Park dissolves the outer city into the dusk background,
-so the map has no visible rectangular edge.
+and the grid is trimmed to that fade's reach, so the map has no visible rectangular edge.
 
 There is no map data source. Every building, road, tree, shoreline and label is authored in this
 repository or generated in code at runtime; nothing is fetched at page load.
 
 ## Visual style
 
-Carabayork reads as a KL Dusk night basemap rendered with restrained 3D masses. The palette uses a
+Carabayork reads as a Catppuccin Latte pastel basemap rendered with restrained 3D masses. The palette uses a
 blue-violet background, plum road surfaces with darker casings, cool slate buildings, muted green
 parks and deep blue water. Landmark outlines, label bars and the hover tooltip use brighter category
 accents; amber highlights the hovered landmark. The CSS gradient, UI chrome, loading overlay and
@@ -59,9 +59,10 @@ hover target), and deterministic fabric and houses spreading through the wider g
 | Wheel | Zoom between distance 300 and 2000 |
 | Right-drag or Ctrl + left-drag | Rotate horizontally at −0.4°/px (inverted) and tilt vertically at +0.5°/px |
 
-The polar angle is clamped to 8–60°, and the target stays within `x ∈ [-900, 900]`,
-`z ∈ [-700, 300]`. The initial view is target `(0, 0, -180)`, azimuth `0`, polar `42°`, distance
-`1050`. The page never scrolls. The scene is static apart from camera interaction.
+The polar angle is clamped to 8–60°, and the target stays within the map's safe inset,
+`x ∈ [-420, 420]`, `z ∈ [-340, 300]`. The initial view is target `(0, 0, -180)`, azimuth `0`,
+polar `42°`, distance `1050`. The page never scrolls. The scene is static apart from camera
+interaction.
 
 ## Tech stack
 
@@ -94,8 +95,9 @@ There is no data-fetch command: the town is defined in source code. Run
 | Path | Responsibility |
 | --- | --- |
 | `src/city/types.ts` | `Landmark`, `Block`, classified `Road`, `CityModel` and coast types; closed landmark type union. |
-| `src/city/palette.ts` | KL Dusk night palette, landmark type labels and accent colours. |
-| `src/city/layout.ts` | Pure 29 × 17 logical grid with shrunken block jitter, 48 curved roads and 13 landmark specs; `buildCity()`. |
+| `src/city/palette.ts` | Catppuccin Latte palette, landmark type labels, accents and ink colours. |
+| `src/city/map.ts` | Map extent, fade radius and the derived camera safe inset; the single source of truth. |
+| `src/city/layout.ts` | Pure 15 × 17 logical grid with shrunken block jitter, 34 curved roads and 13 landmark specs; `buildCity()`. |
 | `src/city/roads.ts` | Pure curved road generator with block-safe midpoints and a straight southern road. |
 | `src/city/zoning.ts` | Pure `zoneForBlock()` for civic, park, residential and mixed blocks. |
 | `src/city/residential.ts` | Seeded (`20261128`) four-house generator for residential pockets. |
@@ -118,8 +120,8 @@ There is no data-fetch command: the town is defined in source code. Run
 | `src/scene/lighting.ts` | Neutral light intensities and wide fog range. |
 | `src/scene/Labels.tsx` | DOM label layer projected from the live camera. |
 | `src/scene/labelBridge.ts` | Imperative camera/size/fade bridge between the render loop and the DOM layer. |
-| `src/scene/fade.ts` | Pure screen-space fade circle and label attenuation maths. |
-| `src/scene/CityFade.tsx` | Pointer-transparent radial overlay written through CSS custom properties. |
+| `src/scene/fade.ts` | Pure world-distance fade maths and label attenuation. |
+| `src/scene/worldFade.ts` | One-time `ShaderChunk` fog patch measuring world-XZ distance from `MAP.park`. |
 | `src/scene/labelLayout.ts` | Pure priority-based label decluttering. |
 | `src/scene/CameraRig.tsx` | Pointer/wheel handlers and damped camera writes. |
 | `src/scene/camera.ts` | Pure orbit math: rotate, pan, zoom, clamp. |
@@ -147,23 +149,16 @@ jsdom. WebGL rendering is verified by hand in a browser.
 
 ## Manual browser checks
 
-These require a real browser with WebGL (jsdom cannot run them). Use the globally installed
-`playwright-cli` against the dev server; with no flags or config it drives system Google Chrome in a
-temporary isolated profile, so no browser download or project dependency is needed. Check at
-1440 × 900 first, then 1280 × 800 and 1920 × 1080.
+These require a real browser with WebGL (jsdom cannot run them). Run the dev server and open
+`http://localhost:5173`; check at 1440 × 900 first, then 1280 × 800 and 1920 × 1080.
 
 ```bash
 pnpm dev
-playwright-cli open http://localhost:5173
-playwright-cli resize 1440 900
-playwright-cli screenshot --filename=/tmp/opencode/carabayork.png
-playwright-cli console error
-playwright-cli close
 ```
 
-1. The initial view shows a dense city continuing past the old core on all sides, with ocean and
-   beach at the bottom and the park in the centre. No rectangular ground-plane edge or straight map
-   boundary is visible anywhere; the outer city fades into the dusk sky.
+1. The initial view shows a dense city continuing north past the old core, with ocean and beach at
+   the bottom and the park in the centre. No rectangular ground-plane edge or straight map boundary
+   is visible; the trimmed side edges sit beyond the fade and the outer city dissolves into the dusk sky.
 2. Streets visibly curve and meet at uneven angles. Dark casings, lighter surfaces, dashes, ticks and
    arterial crossings still read as a map; only the southern approach stays straight.
 3. The circular fade is centred near Central Park and tints neither the centre nor the UI chrome.
@@ -171,8 +166,8 @@ playwright-cli close
    leaving clears it. Faint labels near the edge fade out but stay in the DOM.
 5. Buildings read as flat 3D masses with no visible hard shadows; pocket greens, trees and flat
    coast tones read clearly, and nothing moves except the camera. The page never scrolls.
-6. Left-drag pans, wheel zoom reaches both clamps, right/Ctrl-drag rotates inverted, and vertical
-   drag tilts up to the polar limit over the larger extent. The fade follows the camera smoothly.
+6. Left-drag pans within the safe inset, wheel zoom reaches both clamps, right/Ctrl-drag rotates
+   inverted, and vertical drag tilts up to the polar limit. The fade follows the camera smoothly.
 7. Resize keeps the town framed, and Retry works after forcing the error state. No console errors.
 
 ## Deploying

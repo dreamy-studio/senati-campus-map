@@ -1,57 +1,17 @@
-import { Matrix4, PerspectiveCamera } from 'three'
-import { cameraPosition, initialCamera } from './camera'
+import { buildCity } from '../city/layout'
+import { MAP } from '../city/map'
 import {
   FADE_INNER,
-  FADE_MAX_RADIUS,
-  FADE_MIN_RADIUS,
-  fadeCircle,
+  FADE_WORLD_RADIUS,
+  LABEL_FADE_RADIUS,
   fadeFactor,
+  labelFadeFactor,
 } from './fade'
 
-const WIDTH = 1440
-const HEIGHT = 900
-
-function viewProjectionFor(targetX = 0): Matrix4 {
-  const orbit = initialCamera()
-  orbit.target.x = targetX
-  const camera = new PerspectiveCamera(45, WIDTH / HEIGHT, 1, 5000)
-  const [x, y, z] = cameraPosition(orbit)
-  camera.position.set(x, y, z)
-  camera.lookAt(orbit.target.x, orbit.target.y, orbit.target.z)
-  camera.updateMatrixWorld()
-  return new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-}
-
-const viewProjection = viewProjectionFor()
-
-it('projects the park centre into the viewport with a clamped radius', () => {
-  const circle = fadeCircle([0, 0, -44], viewProjection, WIDTH, HEIGHT)
-
-  expect(Number.isFinite(circle.x)).toBe(true)
-  expect(Number.isFinite(circle.y)).toBe(true)
-  expect(Number.isFinite(circle.radius)).toBe(true)
-  expect(circle.x).toBeGreaterThan(0)
-  expect(circle.x).toBeLessThan(WIDTH)
-  expect(circle.y).toBeGreaterThan(0)
-  expect(circle.y).toBeLessThan(HEIGHT)
-  expect(circle.radius).toBeGreaterThanOrEqual(FADE_MIN_RADIUS)
-  expect(circle.radius).toBeLessThanOrEqual(FADE_MAX_RADIUS)
-  expect(circle.radius).toBeLessThan(FADE_MAX_RADIUS)
-})
-
-it('moves the fade centre when the camera target moves', () => {
-  const first = fadeCircle([0, 0, -44], viewProjection, WIDTH, HEIGHT)
-  const shifted = fadeCircle([0, 0, -44], viewProjectionFor(200), WIDTH, HEIGHT)
-  expect(Math.abs(shifted.x - first.x)).toBeGreaterThan(10)
-})
-
-it('falls back to the maximum radius when the edge point is behind the camera', () => {
-  const camera = new PerspectiveCamera(45, WIDTH / HEIGHT, 1, 5000)
-  const behind = new Matrix4().multiplyMatrices(
-    camera.projectionMatrix,
-    new Matrix4().makeTranslation(0, 0, 2000),
-  )
-  expect(fadeCircle([0, 0, -44], behind, WIDTH, HEIGHT).radius).toBe(FADE_MAX_RADIUS)
+it('ties the world fade and label radius to the authored map', () => {
+  expect(FADE_WORLD_RADIUS).toBe(MAP.fadeRadius)
+  expect(FADE_INNER).toBe(MAP.fadeInner)
+  expect(LABEL_FADE_RADIUS).toBe(MAP.fadeRadius * 1.5)
 })
 
 it('keeps the fade core opaque and decreases monotonically through the band', () => {
@@ -71,4 +31,20 @@ it('returns zero for non-finite fade inputs', () => {
   expect(fadeFactor(Number.NaN, 500)).toBe(0)
   expect(fadeFactor(100, Number.NaN)).toBe(0)
   expect(fadeFactor(100, 0)).toBe(0)
+})
+
+it('fades labels by world distance from Central Park', () => {
+  expect(labelFadeFactor([MAP.park.x, 0, MAP.park.z])).toBe(1)
+  expect(
+    labelFadeFactor([MAP.park.x + LABEL_FADE_RADIUS * FADE_INNER, 0, MAP.park.z]),
+  ).toBe(1)
+
+  const mid = labelFadeFactor([MAP.park.x + LABEL_FADE_RADIUS * 0.8, 0, MAP.park.z])
+  expect(mid).toBeGreaterThan(0)
+  expect(mid).toBeLessThan(1)
+  expect(labelFadeFactor([MAP.park.x + LABEL_FADE_RADIUS, 0, MAP.park.z])).toBe(0)
+})
+
+it('keeps the district sign fully opaque', () => {
+  expect(labelFadeFactor(buildCity().district.anchor)).toBe(1)
 })

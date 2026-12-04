@@ -1,7 +1,6 @@
 import type { Camera } from 'three'
 import { buildCity } from '../city/layout'
 import type { LandmarkType, Vec3 } from '../city/types'
-import type { FadeCircle } from './fade'
 
 /** A DOM label's world anchor. `type` is null for the district sign. */
 export interface LabelAnchor {
@@ -18,7 +17,6 @@ export interface LabelBridge {
   camera: Camera | null
   width: number
   height: number
-  fade: FadeCircle | null
 }
 
 function buildAnchors(): LabelAnchor[] {
@@ -52,5 +50,4 @@ export const labelBridge: LabelBridge = {
   camera: null,
   width: 0,
   height: 0,
-  fade: null,
 }

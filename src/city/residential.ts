@@ -1,5 +1,5 @@
 import { buildCity } from './layout'
-import { mulberry32 } from './random'
+import { blockRandom } from './random'
 import type { CityModel, Rect } from './types'
 import { zoneForBlock } from './zoning'
 
@@ -47,14 +47,13 @@ function rotateLot(lot: Rect, block: { rect: Rect; rotation: number }): Rect {
 }
 
 /** Four seeded low-rise houses in every residential-zone block. */
-export function buildHouses(seed: number = DEFAULT_SEED): House[] {
-  const city: CityModel = buildCity()
-  const random = mulberry32(seed)
+export function buildHouses(seed: number = DEFAULT_SEED, city: CityModel = buildCity()): House[] {
   const houses: House[] = []
 
   for (const block of city.blocks) {
     if (zoneForBlock(block, city) !== 'residential') continue
 
+    const random = blockRandom(seed, block)
     const interior: Rect = {
       x: block.rect.x,
       z: block.rect.z,

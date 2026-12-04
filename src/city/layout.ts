@@ -1,11 +1,12 @@
+import { MAP } from './map'
 import { mulberry32 } from './random'
 import { buildCurvedRoads, type RoadGrid } from './roads'
 import type { Block, CityModel, Landmark, LandmarkType, Rect, Road } from './types'
 
-const MIN_COL = -12
-const MAX_COL = 16
-const MIN_ROW = -13
-const MAX_ROW = 3
+const MIN_COL = MAP.minCol
+const MAX_COL = MAP.maxCol
+const MIN_ROW = MAP.minRow
+const MAX_ROW = MAP.maxRow
 
 export const GRID = {
   minCol: MIN_COL,
@@ -14,13 +15,13 @@ export const GRID = {
   maxRow: MAX_ROW,
   cols: MAX_COL - MIN_COL + 1,
   rows: MAX_ROW - MIN_ROW + 1,
-  blockWidth: 90,
-  blockDepth: 70,
-  streetWidth: 18,
+  blockWidth: MAP.blockWidth,
+  blockDepth: MAP.blockDepth,
+  streetWidth: MAP.streetWidth,
 } as const
 
-const FIRST_BLOCK_X = -261
-const FIRST_BLOCK_Z = -167
+const FIRST_BLOCK_X = MAP.firstBlockX
+const FIRST_BLOCK_Z = MAP.firstBlockZ
 const COLUMN_PITCH = GRID.blockWidth + GRID.streetWidth
 const ROW_PITCH = GRID.blockDepth + GRID.streetWidth
 const HALF_STREET = GRID.streetWidth / 2

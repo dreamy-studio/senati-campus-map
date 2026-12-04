@@ -40,26 +40,26 @@ it('uses readable text on the Retry button', () => {
   useAppStore.setState({ sceneStatus: 'error', sceneError: 'No WebGL' })
   render(<App />)
   expect(screen.getByRole('button', { name: /retry/i })).toHaveStyle({
-    color: THEME.bg,
+    color: '#fff',
     backgroundColor: THEME.accent,
   })
 })
 
-it('uses KL Dusk chrome on the title chip', () => {
+it('uses Latte chrome on the title chip', () => {
   render(<App />)
   const chip = screen.getByTestId('title-chip')
-  expect(chip).toHaveClass('bg-[#30354e]/90')
-  expect(chip.children[0]).toHaveClass('text-[#f2f3f7]')
-  expect(chip.children[1]).toHaveClass('text-[#b8becb]')
+  expect(chip).toHaveClass('bg-[#eff1f5]/90')
+  expect(chip.children[0]).toHaveClass('text-[#4c4f69]')
+  expect(chip.children[1]).toHaveClass('text-[#5c5f77]')
 })
 
-it('uses KL Dusk chrome on the error overlay', () => {
+it('uses Latte chrome on the error overlay', () => {
   useAppStore.setState({ sceneStatus: 'error', sceneError: 'No WebGL' })
   render(<App />)
   const overlay = screen.getByTestId('error-overlay')
   const panel = screen.getByText('3D view unavailable').parentElement
-  expect(overlay).toHaveClass('bg-[#30354e]/95')
-  expect(panel).toHaveClass('border-[#6d6a78]', 'bg-[#30354e]')
-  expect(screen.getByText('3D view unavailable')).toHaveClass('text-[#f2f3f7]')
-  expect(screen.getByText('No WebGL')).toHaveClass('text-[#b8becb]')
+  expect(overlay).toHaveClass('bg-[#eff1f5]/95')
+  expect(panel).toHaveClass('border-[#acb0be]', 'bg-[#eff1f5]')
+  expect(screen.getByText('3D view unavailable')).toHaveClass('text-[#4c4f69]')
+  expect(screen.getByText('No WebGL')).toHaveClass('text-[#5c5f77]')
 })

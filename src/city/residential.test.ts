@@ -51,6 +51,15 @@ it('is deterministic for a seed', () => {
   expect(buildHouses(1)).not.toEqual(buildHouses(2))
 })
 
+it('keeps each block\u2019s houses independent of blocks trimmed from the map', () => {
+  const full = buildHouses()
+  const kept = city.blocks.filter((block) => block.col >= 0)
+  const trimmed = buildHouses(20261128, { ...city, blocks: kept })
+  const keptKeys = new Set(kept.map(key))
+
+  expect(trimmed).toEqual(full.filter((house) => keptKeys.has(key(containingBlock(house)))))
+})
+
 it('places exactly four rotated houses in each residential block', () => {
   const houses = buildHouses()
   const counts = new Map<string, number>()

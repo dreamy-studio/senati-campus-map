@@ -1,13 +1,7 @@
-import { LANDMARK_VISUALS } from './landmarkVisuals'
+import { LANDMARK_TYPES } from '../city/palette'
+import { outlineColor } from './landmarkVisuals'
 
-it('keeps always-on outlines quiet and hover prominent', () => {
-  expect(LANDMARK_VISUALS).toEqual({
-    idleOutlineOpacity: 0.35,
-    hoverOutlineOpacity: 1,
-    signHeight: 1.6,
-    ringOpacity: 0.9,
-  })
-  expect(LANDMARK_VISUALS.hoverOutlineOpacity).toBeGreaterThan(
-    LANDMARK_VISUALS.idleOutlineOpacity,
-  )
+it('uses ink when idle and the exact accent on hover', () => {
+  expect(outlineColor('shopping', false)).toBe(LANDMARK_TYPES.shopping.ink)
+  expect(outlineColor('shopping', true)).toBe(LANDMARK_TYPES.shopping.color)
 })

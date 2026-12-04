@@ -10,8 +10,8 @@ import {
   type InstancedMesh,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { PALETTE } from '../city/palette'
 import { buildStreetProps, buildTrees, type Tree } from '../city/props'
+import { PROP_TONES } from './propTones'
 
 const trees = buildTrees()
 const streetProps = buildStreetProps()
@@ -152,55 +152,55 @@ export function Props() {
       <StaticInstances
         count={palms.length}
         geometry={PALM_TRUNK}
-        color={PALETTE.residentialRoof}
+        color={PROP_TONES.palmTrunk}
         place={placePalmTrunk}
       />
       <StaticInstances
         count={palms.length * FRONDS_PER_PALM}
         geometry={FROND}
-        color={PALETTE.grass}
+        color={PROP_TONES.frond}
         place={placeFrond}
       />
       <StaticInstances
         count={streetTrees.length}
         geometry={TREE_TRUNK}
-        color={PALETTE.residentialRoof}
+        color={PROP_TONES.treeTrunk}
         place={placeTreeTrunk}
       />
       <StaticInstances
         count={streetTrees.length}
         geometry={TREE_CANOPY}
-        color={PALETTE.grass}
+        color={PROP_TONES.treeCanopy}
         place={placeTreeCanopy}
       />
       <StaticInstances
         count={jacarandas.length}
         geometry={JACARANDA_TRUNK}
-        color={PALETTE.residentialRoof}
+        color={PROP_TONES.jacarandaTrunk}
         place={placeJacarandaTrunk}
       />
       <StaticInstances
         count={jacarandas.length}
         geometry={JACARANDA_CANOPY}
-        color={PALETTE.education}
+        color={PROP_TONES.jacarandaCanopy}
         place={placeJacarandaCanopy}
       />
       <StaticInstances
         count={streetProps.lamps.length}
         geometry={LAMP_POLE}
-        color={PALETTE.wallShade}
+        color={PROP_TONES.lampPole}
         place={placeLampPole}
       />
       <StaticInstances
         count={streetProps.lamps.length}
         geometry={LAMP_HEAD}
-        color={PALETTE.sun}
+        color={PROP_TONES.lampHead}
         place={placeLampHead}
       />
       <StaticInstances
         count={streetProps.benches.length}
         geometry={BENCH}
-        color={PALETTE.wallShade}
+        color={PROP_TONES.bench}
         place={placeBench}
       />
     </>

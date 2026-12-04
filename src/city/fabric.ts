@@ -1,5 +1,5 @@
 import { buildCity } from './layout'
-import { mulberry32 } from './random'
+import { blockRandom } from './random'
 import type { CityModel, Rect } from './types'
 import { isOuterBlock, zoneForBlock } from './zoning'
 
@@ -74,15 +74,14 @@ function rotateLot(lot: Rect, block: { rect: Rect; rotation: number }): Rect & {
 }
 
 /** Deterministic infill for the mixed blocks of the wider city. */
-export function buildFabric(seed: number = DEFAULT_SEED): Fabric {
-  const city: CityModel = buildCity()
-  const random = mulberry32(seed)
+export function buildFabric(seed: number = DEFAULT_SEED, city: CityModel = buildCity()): Fabric {
   const buildings: FabricBuilding[] = []
   const greens: GreenPatch[] = []
 
   for (const block of city.blocks) {
     if (zoneForBlock(block, city) !== 'mixed') continue
 
+    const random = blockRandom(seed, block)
     const interior: Rect = {
       x: block.rect.x,
       z: block.rect.z,

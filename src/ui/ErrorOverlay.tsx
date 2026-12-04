@@ -16,7 +16,7 @@ export function ErrorOverlay({ onRetry }: ErrorOverlayProps) {
   const retry = onRetry ?? (() => setSceneStatus('loading'))
   const buttonStyle = {
     backgroundColor: THEME.accent,
-    color: THEME.bg,
+    color: '#fff',
     '--tw-ring-color': THEME.accent,
     '--tw-ring-offset-color': THEME.bg,
   } as CSSProperties
@@ -24,11 +24,11 @@ export function ErrorOverlay({ onRetry }: ErrorOverlayProps) {
   return (
     <div
       data-testid="error-overlay"
-      className="absolute inset-0 z-50 flex items-center justify-center bg-[#30354e]/95 p-6 reduce-blur"
+      className="absolute inset-0 z-50 flex items-center justify-center bg-[#eff1f5]/95 p-6 reduce-blur"
       role="alert"
     >
-      <div className="w-full max-w-md rounded-xl border border-[#6d6a78] bg-[#30354e] p-6 text-center shadow-2xl">
-        <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-[#f2f3f7]">
+      <div className="w-full max-w-md rounded-xl border border-[#acb0be] bg-[#eff1f5] p-6 text-center shadow-2xl">
+        <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#ccd0da] text-[#4c4f69]">
           <svg
             className="h-6 w-6"
             fill="none"
@@ -45,8 +45,8 @@ export function ErrorOverlay({ onRetry }: ErrorOverlayProps) {
           </svg>
         </div>
 
-        <h2 className="mb-1.5 text-lg font-semibold text-[#f2f3f7]">3D view unavailable</h2>
-        <p className="mb-6 text-sm text-[#b8becb]">
+        <h2 className="mb-1.5 text-lg font-semibold text-[#4c4f69]">3D view unavailable</h2>
+        <p className="mb-6 text-sm text-[#5c5f77]">
           {sceneError || 'Your browser could not start the 3D view.'}
         </p>
 

@@ -12,7 +12,7 @@ import { buildCity } from '../city/layout'
 import { LANDMARK_TYPES, PALETTE } from '../city/palette'
 import type { Landmark } from '../city/types'
 import { useAppStore } from '../store'
-import { LANDMARK_VISUALS } from './landmarkVisuals'
+import { LANDMARK_VISUALS, outlineColor } from './landmarkVisuals'
 import { pickLandmark } from './pick'
 import { facadeTexture } from './textures'
 
@@ -154,7 +154,7 @@ function MassLandmark({
         userData={userData}
       >
         <lineBasicMaterial
-          color={color}
+          color={outlineColor(type, hovered)}
           transparent
           opacity={
             hovered
@@ -179,7 +179,6 @@ function ParkLandmark({
   handlers: HoverHandlers
 }) {
   const { x, z, width, depth } = landmark.footprint
-  const color = LANDMARK_TYPES[landmark.type].color
   const userData = useMemo(() => ({ landmarkId: landmark.id }), [landmark.id])
 
   const outline = useMemo(() => {
@@ -209,7 +208,7 @@ function ParkLandmark({
 
       <lineLoop geometry={outline} position={[x, PARK_OUTLINE_Y, z]} userData={userData}>
         <lineBasicMaterial
-          color={color}
+          color={outlineColor(landmark.type, hovered)}
           transparent
           opacity={
             hovered

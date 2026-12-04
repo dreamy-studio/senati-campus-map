@@ -1,3 +1,4 @@
+import { MAP } from '../city/map'
 import type { Vec3 } from '../city/types'
 
 export interface OrbitState {
@@ -9,10 +10,11 @@ export interface OrbitState {
 
 export const CAMERA_LIMITS = {
   polar: { min: 8, max: 60 },
-  distance: { min: 300, max: 2000 },
+  distance: { min: 300, max: 1300 },
+  // Derived from the authored map so the target never leaves the safe inset.
   target: {
-    x: { min: -900, max: 900 },
-    z: { min: -700, max: 300 },
+    x: { min: -MAP.target.x, max: MAP.target.x },
+    z: { min: MAP.target.zMin, max: MAP.target.zMax },
   },
 } as const
 
